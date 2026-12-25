@@ -9,6 +9,35 @@
 <link rel="icon" href="img/isle.webp">
 <link rel="stylesheet" href="house.css?v=1">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="modulepreload" href="lib/three.core.min.js">
+<link rel="modulepreload" href="lib/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="lib/loaders/DRACOLoader.js">
+<link rel="modulepreload" href="lib/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="lib/meshopt_decoder.module.js">
+<link rel="modulepreload" href="lib/RoomEnvironment.js">
+<link rel="modulepreload" href="kit.js?v=2">
+<link rel="modulepreload" href="cast.js">
+<link rel="modulepreload" href="app.js?v=2">
+<link rel="preload" href="models/places.json" as="fetch" crossorigin>
+<link rel="preload" href="lib/draco/draco_wasm_wrapper.js" as="fetch" crossorigin>
+<link rel="preload" href="lib/draco/draco_decoder.wasm" as="fetch" crossorigin>
+<link rel="preload" href="models/shell.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/attic.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/bedroom.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/bathroom.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/study.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/kitchen.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/living.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/garden.glb" as="fetch" crossorigin>
+<link rel="preload" href="models/s/shell.webp" as="image" crossorigin>
+<link rel="preload" href="models/s/attic.webp" as="image" crossorigin>
+<link rel="preload" href="models/s/bedroom.webp" as="image" crossorigin>
+<link rel="preload" href="models/s/bathroom.webp" as="image" crossorigin>
+<link rel="preload" href="models/s/study.webp" as="image" crossorigin>
+<link rel="preload" href="models/s/kitchen.webp" as="image" crossorigin>
+<link rel="preload" href="models/s/living.webp" as="image" crossorigin>
+<link rel="preload" href="models/s/garden.webp" as="image" crossorigin>
 </head>
 <body>
 <main>
@@ -72,7 +101,7 @@
 </div>
 </main>
 <noscript><p class="plain">This page needs JavaScript to show the house.</p></noscript>
-<script type="module" src="below.js?v=1"></script>
-<script type="module" src="app.js?v=1"></script>
+<script type="module" src="below.js?v=2"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

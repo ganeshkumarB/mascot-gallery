@@ -1,7 +1,7 @@
 // The mascot house. The house is baked in Blender (tools/house.py + hbake.py), the mascots are the untouched Mascotverse 2.0 files and are live.
 // Plan (x, y, z) is three (x, z, -y).
 import * as T from 'three';
-import { SMALL, again, gltf, light, mascot, matte } from './kit.js';
+import { SMALL, again, gltf, light, mascot, matte, sharpen, swap } from './kit.js?v=2';
 import { CAST, ROOMS } from './cast.js';
 
 const $ = id => document.getElementById(id), V = (x, y, z) => new T.Vector3(x, z, -y), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -21,11 +21,13 @@ light(gl, scene);
 const tl = new T.TextureLoader();
 const parts = {};
 async function part(n) {
-  const [g, m] = await Promise.all([again(() => gltf.loadAsync(`models/${n}.glb`)), again(() => tl.loadAsync(`models/${SMALL ? 's/' : ''}${n}.webp`))]);
+  const [g, m] = await Promise.all([again(() => gltf.loadAsync(`models/${n}.glb`)), again(() => tl.loadAsync(`models/s/${n}.webp`))]);
   m.flipY = false; m.colorSpace = T.SRGBColorSpace; m.anisotropy = 8;
   const mat = new T.MeshBasicMaterial({ map: m }); mat.color.setScalar(1.5); g.scene.traverse(o => { if (o.isMesh) o.material = mat; });
   parts[n] = { mat, k: 1 }; house.add(g.scene);
 }
+const fine = async n => { const p = parts[n]; if (SMALL || !p || p.fine) return; p.fine = true; await swap(p.mat.map, `models/${n}.webp`).catch(() => { p.fine = false; }); };   // the full-size picture of one room
+const close = r => { fine(r); for (const id in actors) if (actors[id].room === r) sharpen(actors[id].g, id); };
 const softTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#fff9'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
 { const m = new T.Mesh(new T.PlaneGeometry(34, 22), new T.MeshBasicMaterial({ map: softTex, color: '#5b6f9c', transparent: true, opacity: .34, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, -.75, 1.6); scene.add(m); }
 const smoke = Array.from({ length: 5 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: softTex, color: '#ffffff', transparent: true, depthWrite: false })); s.userData.t = i / 5; house.add(s); return s; });
@@ -35,7 +37,7 @@ const pick = [], actors = {};
 class Actor {
   constructor(id, room, g, at, rz, s) {
     Object.assign(this, { id, room, s, at: V(...at), rz, idle: id === 'cloudy' ? 'sleep' : 'idle', queue: [], talk: 0, dance: 0, seen: 1 });
-    this.root = new T.Group(); this.root.position.copy(this.at); this.root.rotation.y = rz; this.root.scale.setScalar(s); this.root.add(g.scene);
+    this.root = new T.Group(); this.root.position.copy(this.at); this.root.rotation.y = rz; this.root.scale.setScalar(s); this.g = g; this.root.add(g.scene);
     this.mixer = new T.AnimationMixer(g.scene); this.clips = Object.fromEntries(g.animations.map(a => [a.name, a])); this.mouths = [];
     g.scene.traverse(o => { if (o.name === 'head') this.head = o; if (!o.isMesh) return; [o.material].flat().forEach(matte); o.frustumCulled = false; const d = o.morphTargetDictionary; if (d && d.mouth_open !== undefined) this.mouths.push([o, d.mouth_open, d.mouth_o, d.mouth_smile]); });
     const p = new T.Mesh(new T.CapsuleGeometry(.44, .55, 4, 10), new T.MeshBasicMaterial({ visible: false })); p.position.y = .72; p.userData.actor = this; this.root.add(p); pick.push(p);
@@ -83,7 +85,7 @@ function button(box, text, fn, pressed) { const b = document.createElement('butt
 const lock = on => { document.documentElement.classList.toggle('inside', on); $('below').inert = on; };
 async function enter(r, id, push = true) {
   if (room === r) { if (id) meet(id); return; }
-  const n = ++trip; hush(); tip(null); room = r; who = null; scrollTo({ top: 0, behavior: 'instant' }); lock(true);
+  const n = ++trip; hush(); tip(null); room = r; who = null; scrollTo({ top: 0, behavior: 'instant' }); lock(true); close(r);
   if (push) history.pushState({ r }, '', '#' + r);
   $('intro').hidden = true; $('rooms').hidden = true; $('back').hidden = false; $('place').hidden = false; $('roomName').textContent = ROOMS[r].name; $('roomText').textContent = ROOMS[r].text;
   $('who').replaceChildren(); $('does').replaceChildren(); for (const p of PLACES.filter(p => p[1] === r)) button($('who'), CAST[p[0]][0], () => meet(p[0]), false).dataset.id = p[0];
@@ -164,8 +166,8 @@ async function start() {
   const got = await Promise.allSettled(['shell', ...KEYS].map(part)); if (got.every(g => g.status === 'rejected')) throw got[0].reason; got.forEach(g => g.reason && console.warn('Missing part', g.reason)); $('load').hidden = true; ready = true; requestAnimationFrame(frame);
   const r = location.hash.slice(1); if (ROOMS[r]) enter(r, null, false);
   let q = PLACES.slice().sort((a, b) => (b[1] === room) - (a[1] === room));
-  await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) { const [id, rm, at, rz, s] = q.shift(); try { const g = await again(() => gltf.loadAsync(mascot(id))); actors[id] = new Actor(id, rm, g, at, rz, s); actors[id].seen = 0; if (wanted === id && room === rm) meet(id); } catch (e) { console.warn('Could not load', id, e); } } }));
-  document.body.dataset.ready = '1';
+  await Promise.all(Array.from({ length: 6 }, async () => { while (q.length) { const [id, rm, at, rz, s] = q.shift(); try { const g = await again(() => gltf.loadAsync(mascot(id))); actors[id] = new Actor(id, rm, g, at, rz, s); actors[id].seen = 0; if (room === rm) sharpen(g, id); if (wanted === id && room === rm) meet(id); } catch (e) { console.warn('Could not load', id, e); } } }));
+  document.body.dataset.ready = '1'; for (const n of ['shell', ...KEYS]) await fine(n);
 }
 window.__house = { actors, get info() { return { fps: 1 / slow, dpr, tris: gl.info.render.triangles, calls: gl.info.render.calls, room, who: who?.id, shown, frame: gl.info.render.frame, flying: !!fly }; } };
 start().catch(e => { console.error(e); flat('The live house did not load. Reload the page to try again.'); });
