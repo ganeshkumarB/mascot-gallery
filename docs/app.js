@@ -1,10 +1,10 @@
 // The mascot house. The house is baked in Blender (tools/house.py + hbake.py), the mascots are live, with their faces from faces.js.
 // Plan (x, y, z) is three (x, z, -y).
 import * as T from 'three';
-import { SMALL, again, gltf, light, mascot, matte, sharpen, swap } from './kit.js?v=3';
-import { CAST, ROOMS } from './cast.js?v=3';
-import { dress } from './faces.js?v=3';
-import { open as openMeet } from './meet.js?v=3';
+import { SMALL, again, crowd, gltf, light, matte, photo, points, settle, sharpen, swap } from './kit.js?v=4';
+import { CAST, ROOMS } from './cast.js?v=4';
+import { dress } from './faces.js?v=4';
+import { open as openMeet } from './meet.js?v=4';
 
 const $ = id => document.getElementById(id), V = (x, y, z) => new T.Vector3(x, z, -y), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), KEYS = Object.keys(ROOMS), FACE = 1.8;
@@ -15,18 +15,17 @@ function flat(msg) { document.body.classList.add('flat'); dispatchEvent(new Even
 let gl;
 try { gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' }); }
 catch { flat('This browser cannot show the 3D house, so here is a picture of it.'); throw new Error('no WebGL'); }
-let dpr = Math.min(devicePixelRatio, 2);
+let dpr = points(innerWidth, innerHeight), dip = 1;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 200), house = new T.Group(); scene.add(house);
 light(gl, scene);
 
 // ---------- the house ----------
-const tl = new T.TextureLoader();
 const parts = {};
 async function part(n) {
-  const [g, m] = await Promise.all([again(() => gltf.loadAsync(`models/${n}.glb`)), again(() => tl.loadAsync(`models/s/${n}.webp`))]);
+  const [g, m] = await Promise.all([again(() => gltf.loadAsync(`models/${n}.glb`)), photo(`models/s/${n}.webp`).then(i => new T.Texture(i))]); m.needsUpdate = true;
   m.flipY = false; m.colorSpace = T.SRGBColorSpace; m.anisotropy = 8;
   const mat = new T.MeshBasicMaterial({ map: m }); mat.color.setScalar(1.5); g.scene.traverse(o => { if (o.isMesh) o.material = mat; });
-  parts[n] = { mat, k: 1 }; house.add(g.scene);
+  await settle(gl, g.scene, cam, scene); parts[n] = { mat, k: 1 }; house.add(g.scene);
 }
 const fine = async n => { const p = parts[n]; if (SMALL || !p || p.fine) return; p.fine = true; await swap(p.mat.map, `models/${n}.webp`).catch(() => { p.fine = false; }); };   // the full-size picture of one room
 const close = r => { fine(r); for (const id in actors) if (actors[id].room === r) sharpen(actors[id].g, id); };
@@ -41,7 +40,7 @@ class Actor {
     Object.assign(this, { id, room, s, at: V(...at), rz, idle: id === 'cloudy' ? 'sleep' : 'idle', queue: [], seen: 1 });
     this.root = new T.Group(); this.root.position.copy(this.at); this.root.rotation.y = rz; this.root.scale.setScalar(s); this.g = g; this.root.add(g.scene); this.face = g.face;
     this.mixer = new T.AnimationMixer(g.scene); this.clips = Object.fromEntries(g.animations.map(a => [a.name, a]));
-    g.scene.traverse(o => { if (!o.isMesh || o.userData.face) return; [o.material].flat().forEach(matte); o.frustumCulled = false; });
+    g.scene.traverse(o => { if (o.isMesh && !o.userData.face) o.frustumCulled = false; });
     const p = new T.Mesh(new T.CapsuleGeometry(.44, .55, 4, 10), new T.MeshBasicMaterial({ visible: false })); p.position.y = .72; p.userData.actor = this; this.root.add(p); pick.push(p);
     if (!['cloudy', 'aqua', 'bouncy'].includes(id)) { const m = new T.Mesh(new T.PlaneGeometry(1.25, .95), new T.MeshBasicMaterial({ map: softTex, color: '#2a2036', transparent: true, opacity: .42, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .055; m.renderOrder = 1; this.shade = m; this.root.add(m); }
     this.mixer.addEventListener('finished', () => this.next()); this.play(this.idle); this.mixer.update(Math.random() * 3); house.add(this.root);
@@ -74,7 +73,7 @@ function put(s) { now = s; cam.fov = s.fov; cam.aspect = W / H; cam.setViewOffse
 function goTo(s, secs) { if (calm.matches || !now) { fly = null; put(s); fade(); return Promise.resolve(); } return new Promise(r => { fly?.r(); fly = { a: now, b: s, t: 0, d: secs, r }; }); }
 function fade() { if (!ready) return; const c = $('gl'); c.animate?.([{ opacity: .2 }, { opacity: 1 }], { duration: 180 }); }
 function step(dt) { if (!fly) return; fly.t = Math.min(1, fly.t + dt / fly.d); const k = ease(fly.t), { a, b, r } = fly; put({ p: a.p.clone().lerp(b.p, k), dir: a.dir.clone().lerp(b.dir, k).normalize(), dist: Math.exp(mix(Math.log(a.dist), Math.log(b.dist), k)), fov: mix(a.fov, b.fov, k), ox: mix(a.ox, b.ox, k), oy: mix(a.oy, b.oy, k) }); if (fly && fly.t >= 1) { fly = null; r(); } }
-function size() { const w = stage.clientWidth, h = stage.clientHeight; if (w === W && h === H) return; W = w; H = h; gl.setPixelRatio(dpr); gl.setSize(W, H, false); fly?.r(); fly = null; put(shotOf(room)); }
+function size() { const w = stage.clientWidth, h = stage.clientHeight; if (w === W && h === H) return; W = w; H = h; dpr = Math.max(1, points(W, H) * dip); gl.setPixelRatio(dpr); gl.setSize(W, H, false); fly?.r(); fly = null; put(shotOf(room)); }
 
 // ---------- in and out ----------
 const inRoom = r => Object.values(actors).filter(a => a.room === r), names = r => PLACES.filter(p => p[1] === r).map(p => CAST[p[0]][0]);
@@ -122,7 +121,7 @@ let shown = true; new IntersectionObserver(l => { shown = l.at(-1).isIntersectin
 let last = 0, slow = 0, frames = 0;
 function frame(ms) {
   requestAnimationFrame(frame); const raw = (ms - last) / 1000; last = ms; if (document.hidden || !shown || document.documentElement.classList.contains('meeting')) return; const dt = Math.min(raw, .05), t = ms / 1000;
-  if (raw < .5) { slow = mix(slow || .016, raw, .05); if (++frames > 90 && slow > .030 && dpr > 1) { dpr = Math.max(1, dpr - .35); frames = 0; gl.setPixelRatio(dpr); gl.setSize(W, H, false); } }
+  if (raw < .5) { slow = mix(slow || .016, raw, .05); if (++frames > 90 && slow > .021 && dpr > 1) { dip *= .84; dpr = Math.max(1, points(W, H) * dip); frames = 0; gl.setPixelRatio(dpr); gl.setSize(W, H, false); } }
   step(dt);
   for (const k in parts) { const p = parts[k], to = !room && over && k !== 'shell' ? (k === over ? 1.1 : .9) : 1; p.k = mix(p.k, to, 1 - Math.exp(-10 * dt)); p.mat.color.setScalar(1.5 * p.k); }
   for (const id in actors) { const a = actors[id], show = !room || room === 'garden' || a.room !== 'garden'; a.seen = calm.matches ? +show : mix(a.seen, +show, 1 - Math.exp(-9 * dt)); if (a.seen > .01 || show) a.tick(dt, t); else a.root.visible = false; }
@@ -134,7 +133,7 @@ async function start() {
   const got = await Promise.allSettled(['shell', ...KEYS].map(part)); if (got.every(g => g.status === 'rejected')) throw got[0].reason; got.forEach(g => g.reason && console.warn('Missing part', g.reason)); $('load').hidden = true; ready = true; requestAnimationFrame(frame);
   const r = location.hash.slice(1); if (ROOMS[r]) enter(r, null, false);
   let q = PLACES.slice().sort((a, b) => (b[1] === room) - (a[1] === room));
-  await Promise.all(Array.from({ length: 6 }, async () => { while (q.length) { const [id, rm, at, rz, s] = q.shift(); try { const g = await again(() => gltf.loadAsync(mascot(id))); await dress(g, id, SMALL ? 256 : 512); actors[id] = new Actor(id, rm, g, at, rz, s); actors[id].seen = 0; if (room === rm) sharpen(g, id); } catch (e) { console.warn('Could not load', id, e); } } }));
+  await Promise.all(Array.from({ length: 6 }, async () => { while (q.length) { const [id, rm, at, rz, s] = q.shift(); try { const g = await again(() => gltf.loadAsync(crowd(id))); await dress(g, id, SMALL ? 256 : 512); g.scene.traverse(o => { if (o.isMesh && !o.userData.face) [o.material].flat().forEach(matte); }); await settle(gl, g.scene, cam, scene); actors[id] = new Actor(id, rm, g, at, rz, s); actors[id].seen = 0; if (room === rm) sharpen(g, id); } catch (e) { console.warn('Could not load', id, e); } } }));
   document.body.dataset.ready = '1'; for (const n of ['shell', ...KEYS]) await fine(n);
 }
 window.__house = { actors, get info() { return { fps: 1 / slow, dpr, tris: gl.info.render.triangles, calls: gl.info.render.calls, room, shown, frame: gl.info.render.frame, flying: !!fly }; } };

@@ -1,9 +1,9 @@
 // The page under the house: the shelf, the sample inbox and the nine feelings. Everything works without WebGL, with pictures in place of the live mascots.
 import * as T from 'three';
-import { CAST } from './cast.js?v=3';
-import { again, gltf, light, mascot, matte, sharpen } from './kit.js?v=3';
-import { dress, ready } from './faces.js?v=3';
-import { faceOn } from './meet.js?v=3';
+import { CAST } from './cast.js?v=4';
+import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=4';
+import { dress, ready } from './faces.js?v=4';
+import { faceOn } from './meet.js?v=4';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), IDS = Object.keys(CAST);
 
@@ -20,10 +20,10 @@ class Spot {
     try { this.gl = new T.WebGLRenderer({ canvas: this.cv, antialias: true, alpha: true }); } catch { this.dead = true; return false; }
     this.scene = new T.Scene(); light(this.gl, this.scene); this.cam = new T.PerspectiveCamera(18, 1, .1, 60); this.size(); return true;
   }
-  size() { if (!this.gl) return; const w = this.box.clientWidth, h = this.box.clientHeight; if (!w) return; this.gl.setPixelRatio(Math.min(devicePixelRatio, 2)); this.gl.setSize(w, h, false); const t = Math.max(this.tall, 1.7 * h / w), d = t / 2 / Math.tan(Math.PI / 20); this.cam.aspect = w / h; this.cam.position.set(0, this.mid + .35, d); this.cam.lookAt(0, this.mid - .02, 0); this.cam.updateProjectionMatrix(); }
+  size() { if (!this.gl) return; const w = this.box.clientWidth, h = this.box.clientHeight; if (!w) return; this.gl.setPixelRatio(points(w, h)); this.gl.setSize(w, h, false); const t = Math.max(this.tall, 1.7 * h / w), d = t / 2 / Math.tan(Math.PI / 20); this.cam.aspect = w / h; this.cam.position.set(0, this.mid + .35, d); this.cam.lookAt(0, this.mid - .02, 0); this.cam.updateProjectionMatrix(); }
   load(id) {
     if (this.all.has(id)) return this.all.get(id);
-    const p = again(() => gltf.loadAsync(mascot(id))).then(async g => { await dress(g, id, 512); const root = new T.Group(); root.add(g.scene); g.scene.traverse(o => { if (o.isMesh && !o.userData.face) { [o.material].flat().forEach(matte); o.frustumCulled = false; } }); sharpen(g, id).then(() => this.go()); return { id, root, face: g.face, mix: new T.AnimationMixer(g.scene), clips: Object.fromEntries(g.animations.map(a => [a.name, a])) }; });
+    const p = again(() => gltf.loadAsync(mascot(id))).then(async g => { await dress(g, id, 512); const root = new T.Group(); root.add(g.scene); g.scene.traverse(o => { if (o.isMesh && !o.userData.face) { [o.material].flat().forEach(matte); o.frustumCulled = false; } }); await settle(this.gl, g.scene, this.cam, this.scene); sharpen(g, id).then(() => this.go()); return { id, root, face: g.face, mix: new T.AnimationMixer(g.scene), clips: Object.fromEntries(g.animations.map(a => [a.name, a])) }; });
     p.catch(() => this.all.delete(id)); this.all.set(id, p); return p;
   }
   async show(id, clips, turn = 0) {   // clips: play each once, then stay on the last

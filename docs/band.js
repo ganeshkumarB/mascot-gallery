@@ -80,7 +80,8 @@ export function create(ctx, target) {
 let ctx, band, timer, next = 0, i = 0, loud = true, tune = 'street'; const on = new Set(), heard = [], full = .8;
 export const player = {
   on, heard, get playing() { return !!timer; }, get beat() { const s = SONGS[tune]; return ctx && timer ? (i + (ctx.currentTime - next) / step(s)) / s.spb : 0; }, get now() { return ctx ? ctx.currentTime : 0; },
-  wake() { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; ctx = new C({ latencyHint: 'interactive' }); band = create(ctx, ctx.destination); band.out.gain.value = loud ? full : 0; on.forEach(id => band.set(id, true)); } if (ctx.state !== 'running') ctx.resume(); return true; },
+  warm() { if (ctx) return true; const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; ctx = new C({ latencyHint: 'interactive' }); band = create(ctx, ctx.destination); band.out.gain.value = loud ? full : 0; on.forEach(id => band.set(id, true)); return true; },   // opening the sound takes the browser about a fifth of a second, so it happens while the page loads. It stays silent until Play
+  wake() { if (!this.warm()) return false; if (ctx.state !== 'running') ctx.resume(); return true; },
   start() { if (timer || !this.wake()) return; i = 0; next = ctx.currentTime + .08; band.out.gain.cancelScheduledValues(0); band.out.gain.setTargetAtTime(loud ? full : 0, ctx.currentTime, .02); const run = () => { if (next < ctx.currentTime - .3) next = ctx.currentTime + .05; while (next < ctx.currentTime + .14) { const s = SONGS[tune]; band.step(s, i, next, on, (id, t) => heard.push([t, id])); i = (i + 1) % LONG(s); next += step(s); } }; timer = setInterval(run, 30); run(); },
   stop() { clearInterval(timer); timer = 0; heard.length = 0; if (band) band.out.gain.setTargetAtTime(0, ctx.currentTime, .05); },
   add(id) { on.add(id); band?.set(id, true); }, drop(id) { on.delete(id); band?.set(id, false); },

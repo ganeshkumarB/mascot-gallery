@@ -1,10 +1,10 @@
 // One mascot on its own: it says hi in its own voice, shows every feeling, does things, answers touch and typed words, and can have a friend over.
 import * as T from 'three';
-import { CAST, MORE } from './cast.js?v=3';
-import { again, gltf, light, mascot, matte, sharpen, SMALL } from './kit.js?v=3';
-import { dress, paint, ready, REST } from './faces.js?v=3';
-import { say, quiet, play, call, tune, beat, sound, chime } from './voice.js?v=3';
-import { read } from './words.js?v=3';
+import { CAST, MORE } from './cast.js?v=4';
+import { again, gltf, light, mascot, matte, points, settle, sharpen, SMALL } from './kit.js?v=4';
+import { dress, paint, ready, REST } from './faces.js?v=4';
+import { say, quiet, play, call, tune, beat, sound, chime } from './voice.js?v=4';
+import { read } from './words.js?v=4';
 const IDS = Object.keys(CAST), calm = matchMedia('(prefers-reduced-motion: reduce)'), TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), any = l => l[Math.floor(Math.random() * l.length)];
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, name = id => CAST[id][0];
 
@@ -47,14 +47,14 @@ const BOX = { bouncy: [150, 150, 215], nova: [150, 126, 176], byte: [150, 156, 1
 let gl, scene, cam, wide = 0, W = 1, H = 1, star, pal, raf = 0, clock = 0, last = 0, opened = 0, home = null, tab = 0;
 const cache = new Map(), air = $('mAir'), ax = air.getContext('2d'), shadeTex = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); };
 function init() { if (gl) return true; try { gl = new T.WebGLRenderer({ canvas: $('mGl'), antialias: true, alpha: true }); } catch { return false; } scene = new T.Scene(); light(gl, scene, .04); cam = new T.PerspectiveCamera(20, 1, .1, 60); return true; }
-function size() { if (!gl) return; W = $('mStage').clientWidth; H = $('mStage').clientHeight; const r = Math.min(devicePixelRatio, 2); gl.setPixelRatio(r); gl.setSize(W, H, false); air.width = W * r; air.height = H * r; ax.setTransform(r, 0, 0, r, 0, 0); look(); }
+function size() { if (!gl) return; W = $('mStage').clientWidth; H = $('mStage').clientHeight; const r = points(W, H); gl.setPixelRatio(r); gl.setSize(W, H, false); air.width = W * r; air.height = H * r; ax.setTransform(r, 0, 0, r, 0, 0); look(); }
 function look() {   // keep everyone in the free part between the name and the text box
   const small = W < 700, top = small ? 92 : 100, bot = small ? 92 : 128, th = Math.tan(10 * Math.PI / 180), free = Math.max(140, H - top - bot), tall = mix(2.05, 2.1, wide), need = mix(1.75, 3.0, wide), unit = Math.max(tall / free, need / W), d = unit * H / 2 / th; cam.aspect = W / H; cam.position.set(0, .82 + .4, d); cam.lookAt(0, .82, 0); cam.setViewOffset(W, H, 0, (bot - top) / 2 - free * .03, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
 class Star {
   constructor(id, g) {
     this.id = id; this.g = g; this.root = new T.Group(); this.turn = new T.Group(); this.root.add(this.turn); this.turn.add(g.scene); this.face = g.face; this.bones = {};
-    g.scene.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isMesh && !o.userData.face) { matte(o.material); o.frustumCulled = false; } });
+    g.scene.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isMesh && !o.userData.face) o.frustumCulled = false; });
     this.mix = new T.AnimationMixer(g.scene); this.clips = Object.fromEntries(g.animations.map(a => [a.name, a])); const s = this.shade = new T.Mesh(new T.PlaneGeometry(1.35, .8), new T.MeshBasicMaterial({ map: Star.tex ||= shadeTex(), transparent: true, opacity: .2, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.position.y = -.005; this.root.add(s);
     this.x = this.tx = 0; this.ry = 0; this.job = 0; this.lift = { x: 0, y: 0, vy: 0, on: false }; this.mix.addEventListener('finished', () => this.onEnd?.()); this.rest();
   }
@@ -79,7 +79,7 @@ class Star {
 }
 const px = v => { v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
 const mouse = { x: 0, y: 0, on: false }; const gaze = s => { if (!mouse.on) return { x: 0, y: 0 }; const [x, y] = s.at(.85); return { x: cl((mouse.x - x) / (W * .28), -1, 1), y: cl((mouse.y - y) / (H * .32), -1, 1) }; };
-async function load(id) { if (!cache.has(id)) { const p = again(() => gltf.loadAsync(mascot(id))).then(async g => { await dress(g, id, SMALL ? 512 : 1024); sharpen(g, id); return new Star(id, g); }); p.catch(() => cache.delete(id)); cache.set(id, p); } const p = cache.get(id); cache.delete(id); cache.set(id, p); for (const [k, q] of cache) { if (cache.size <= 4) break; if (k === id || k === star?.id || k === pal?.id) continue; cache.delete(k); q.then(s => s.g.scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const v of Object.values(o.material)) if (v?.isTexture) v.dispose(); o.material.dispose(); } })); } return p; }
+async function load(id) { if (!cache.has(id)) { const p = again(() => gltf.loadAsync(mascot(id))).then(async g => { await dress(g, id, SMALL ? 512 : 1024); g.scene.traverse(o => { if (o.isMesh && !o.userData.face) matte(o.material); }); await settle(gl, g.scene, cam, scene); sharpen(g, id); return new Star(id, g); }); p.catch(() => cache.delete(id)); cache.set(id, p); } const p = cache.get(id); cache.delete(id); cache.set(id, p); for (const [k, q] of cache) { if (cache.size <= 4) break; if (k === id || k === star?.id || k === pal?.id) continue; cache.delete(k); q.then(s => s.g.scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const v of Object.values(o.material)) if (v?.isTexture) v.dispose(); o.material.dispose(); } })); } return p; }
 
 // ---------- small things in the air ----------
 let bits = []; const heartAt = (r) => { ax.beginPath(); ax.moveTo(0, r * .95); ax.bezierCurveTo(-r * 1.7, -r * .15, -r * .8, -r * 1.25, 0, -r * .4); ax.bezierCurveTo(r * .8, -r * 1.25, r * 1.7, -r * .15, 0, r * .95); ax.fill(); }, starAt = r => { ax.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .5 : r, a = -Math.PI / 2 + i * Math.PI / 5; ax.lineTo(Math.cos(a) * q, sin(a) * q); } ax.closePath(); ax.fill(); };
