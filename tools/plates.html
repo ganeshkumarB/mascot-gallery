@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><title>Makes docs/img/plates.webp: where the face of each mascot is (serve docs/ with this file beside index.html)</title><script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script><body style="margin:0;background:#888"><script type=module>
+import * as T from 'three'; import {gltf,again} from './kit.js'; import {CAST} from './cast.js';
+const N=256,gl=new T.WebGLRenderer({preserveDrawingBuffer:true});gl.setSize(N,N);gl.outputColorSpace=T.SRGBColorSpace;gl.setClearColor('#000',1);
+const sheet=document.createElement('canvas');sheet.width=N*5;sheet.height=N*4;const sx=sheet.getContext('2d');document.body.append(sheet);const log={};
+let i=0;for(const id of Object.keys(CAST)){const s=new T.Scene();const g=await again(()=>gltf.loadAsync(`models/s/${id}.glb`));g.scene.traverse(o=>{if(!o.isMesh)return;if(/_body_1$/.test(o.name))o.material=new T.MeshBasicMaterial({map:o.material.map});else o.visible=false});s.add(g.scene);
+const c=new T.OrthographicCamera(-.45,.45,.45,-.45,.1,20);c.position.set(0,.85,6);gl.render(s,c);
+const k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d');x.drawImage(gl.domElement,0,0);const d=x.getImageData(0,0,N,N),p=d.data,at=(X,Y)=>(Y*N+X)*4;
+const px=(X,Y)=>[p[at(X,Y)],p[at(X,Y)+1],p[at(X,Y)+2]],A=px(128,id==='wisy'?112:138);
+const B=id==='ember'?[240,125,60]:[240,120,135];const near=(q,T0)=>{const v=B.map((b,j)=>b-A[j]),w=q.map((b,j)=>b-A[j]),t=Math.max(0,Math.min(1,(v[0]*w[0]+v[1]*w[1]+v[2]*w[2])/(v[0]**2+v[1]**2+v[2]**2)));return Math.hypot(...w.map((b,j)=>b-v[j]*t))<T0};
+const m=new Uint8Array(N*N),st=[[128,id==='wisy'?112:138]];while(st.length){const[X,Y]=st.pop();if(X<0||Y<0||X>=N||Y>=N||m[Y*N+X])continue;if(!near(px(X,Y),24))continue;m[Y*N+X]=1;st.push([X+1,Y],[X-1,Y],[X,Y+1],[X,Y-1])}
+// close pin holes
+const m2=m.slice();for(let Y=2;Y<N-2;Y++)for(let X=2;X<N-2;X++)if(!m[Y*N+X]){let n=0;for(let a=-2;a<3;a++)for(let b=-2;b<3;b++)n+=m[(Y+a)*N+X+b];if(n>=13)m2[Y*N+X]=1}
+let n=0;for(let j=0;j<N*N;j++){p[j*4]=p[j*4+1]=p[j*4+2]=255;p[j*4+3]=m2[j]*255;n+=m2[j]}log[id]=[n,A];x.putImageData(d,0,0);sx.drawImage(k,i%5*N,Math.floor(i/5)*N);i++}
+window.log=log;window.sheet=sheet.toDataURL('image/png');document.body.dataset.ready='1';
+</script>

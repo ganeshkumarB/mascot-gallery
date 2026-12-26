@@ -2,7 +2,7 @@
 // the roughness picture (the matte look ignores it) and clips no part of the page plays. Originals stay untouched in models/.
 // node tools/lean.cjs   ->  models/l (computers), models/s (phones, 512 px textures), house pictures at half size in models/s
 const fs = require('fs'), sh = require(require('os').homedir() + '/Documents/GitHub/prompt-gallery/node_modules/sharp');
-const KEEP = /^(idle|sleep|wake|happy|curious|excited|react_tap|power|power_recover|move|celebrate|expr_.*)$/;
+const KEEP = /^(?!breathe|blink|hover$)/;   // every action is used in the mascot's own view (meet.js)
 const PL = JSON.parse(fs.readFileSync('models/places.json')).map(p => p[0]);
 async function lean(id, out, max, q) {
   const b = fs.readFileSync(`models/${id}.glb`), n = b.readUInt32LE(12), j = JSON.parse(b.slice(20, 20 + n)), bin = b.slice(28 + n);

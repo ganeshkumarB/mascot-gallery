@@ -1,14 +1,16 @@
 // The page under the house: the shelf, the sample inbox and the nine feelings. Everything works without WebGL, with pictures in place of the live mascots.
 import * as T from 'three';
-import { CAST } from './cast.js';
-import { again, gltf, light, mascot, matte, sharpen } from './kit.js?v=2';
+import { CAST } from './cast.js?v=3';
+import { again, gltf, light, mascot, matte, sharpen } from './kit.js?v=3';
+import { dress, ready } from './faces.js?v=3';
+import { faceOn } from './meet.js?v=3';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), IDS = Object.keys(CAST);
 
 // ---------- one live mascot in a box, drawn only while it is on screen ----------
 class Spot {
   constructor(box, tall, mid) {
-    Object.assign(this, { box, cv: box.querySelector('canvas'), tall, mid, all: new Map(), on: false, near: false, t: 0 });
+    Object.assign(this, { box, cv: box.querySelector('canvas:not(#feelStill)'), tall, mid, all: new Map(), on: false, near: false, t: 0 });
     new IntersectionObserver(l => { this.on = l.at(-1).isIntersecting; if (this.on) this.go(); }).observe(box);
     const near = new IntersectionObserver(l => { if (!l.at(-1).isIntersecting) return; near.disconnect(); this.near = true; if (this.want) this.show(...this.want); }, { rootMargin: '500px' }); near.observe(box);
     new ResizeObserver(() => { this.size(); this.draw(); }).observe(box); calm.addEventListener('change', () => this.go());
@@ -21,7 +23,7 @@ class Spot {
   size() { if (!this.gl) return; const w = this.box.clientWidth, h = this.box.clientHeight; if (!w) return; this.gl.setPixelRatio(Math.min(devicePixelRatio, 2)); this.gl.setSize(w, h, false); const t = Math.max(this.tall, 1.7 * h / w), d = t / 2 / Math.tan(Math.PI / 20); this.cam.aspect = w / h; this.cam.position.set(0, this.mid + .35, d); this.cam.lookAt(0, this.mid - .02, 0); this.cam.updateProjectionMatrix(); }
   load(id) {
     if (this.all.has(id)) return this.all.get(id);
-    const p = again(() => gltf.loadAsync(mascot(id))).then(g => { const root = new T.Group(); root.add(g.scene); g.scene.traverse(o => { if (o.isMesh) { [o.material].flat().forEach(matte); o.frustumCulled = false; } }); sharpen(g, id).then(() => this.go()); return { id, root, mix: new T.AnimationMixer(g.scene), clips: Object.fromEntries(g.animations.map(a => [a.name, a])) }; });
+    const p = again(() => gltf.loadAsync(mascot(id))).then(async g => { await dress(g, id, 512); const root = new T.Group(); root.add(g.scene); g.scene.traverse(o => { if (o.isMesh && !o.userData.face) { [o.material].flat().forEach(matte); o.frustumCulled = false; } }); sharpen(g, id).then(() => this.go()); return { id, root, face: g.face, mix: new T.AnimationMixer(g.scene), clips: Object.fromEntries(g.animations.map(a => [a.name, a])) }; });
     p.catch(() => this.all.delete(id)); this.all.set(id, p); return p;
   }
   async show(id, clips, turn = 0) {   // clips: play each once, then stay on the last
@@ -42,13 +44,13 @@ class Spot {
     this.t += dt; const a = this.a; a.mix.update(dt); if (this.left > 0 && (this.left -= dt) <= 0) this.next();
     const h = this.t - this.hop, b = Math.sin(this.t * 2.2) * .008; a.root.position.y = this.lift && h < .32 ? Math.sin(h / .32 * Math.PI) * .07 : 0; a.root.scale.set(1 - b * .5, 1 + b, 1 - b * .5);
   }
-  draw() { if (this.gl && this.a) { this.gl.render(this.scene, this.cam); this.n = (this.n || 0) + 1; } }
+  draw() { if (this.gl && this.a) { this.a.face.tick(this.t); this.gl.render(this.scene, this.cam); this.n = (this.n || 0) + 1; } }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { work.go(); feel.go(); } });
 
 // ---------- all twenty ----------
 const TEAMS = [['The Creators', 'pixi flare minty chroma'], ['The Motion Masters', 'zipp bouncy aqua ember'], ['The Intelligence Squad', 'byte nex orbit tally'], ['The Guardians', 'cloudy shelly wisy lumi'], ['The Wildcards', 'glitch prism chaos nova']];
-const SIZE = { aqua: [190, 310], bouncy: [237, 312], byte: [208, 285], chaos: [307, 306], chroma: [259, 322], cloudy: [218, 282], ember: [185, 282], flare: [185, 333], glitch: [204, 285], lumi: [188, 297], minty: [193, 304], nex: [188, 281], nova: [228, 312], orbit: [242, 308], pixi: [212, 313], prism: [275, 299], shelly: [211, 282], tally: [184, 308], wisy: [202, 274], zipp: [198, 261] };
+const SIZE = {pixi: [200,325], flare: [171,349], minty: [183,295], chroma: [262,326], zipp: [202,262], bouncy: [235,318], aqua: [185,316], ember: [179,288], byte: [209,290], nex: [183,264], orbit: [238,288], tally: [179,310], cloudy: [214,283], shelly: [208,267], wisy: [184,284], lumi: [183,296], glitch: [191,286], prism: [279,290], chaos: [296,321], nova: [225,318]};
 for (const [name, ids] of TEAMS) $('shelf').append(el('div', { className: 'team' }, el('h3', { textContent: name }), ...ids.split(' ').map(id => {
   const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
   return el('button', { type: 'button', className: 'pal', onclick: () => dispatchEvent(new CustomEvent('visit', { detail: id })) }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: CAST[id][1] }));
@@ -80,12 +82,13 @@ state('Empty');
 // ---------- nine feelings ----------
 const FEEL = [['neutral', 'Calm'], ['happy', 'Happy'], ['excited', 'Excited'], ['curious', 'Curious'], ['surprised', 'Surprised'], ['confused', 'Confused'], ['sad', 'Sad'], ['angry', 'Angry'], ['sleepy', 'Sleepy']];
 const feel = new Spot($('feelBox'), 1.86, .82); feel.lift = true; let friend = 0, mood = 1, seen = false;
-const cell = (e, i) => { if (seen) e.style.backgroundImage = `url(img/face/${IDS[friend]}.webp)`; e.style.backgroundPosition = `${i * 12.5}% 0`; };
+const LOOK = [{}, { hp: 1, sm: 1 }, { wd: .5, op: .6, sm: 1 }, { wd: .3, gx: .7, gy: -.3 }, { wd: 1, oo: .9 }, { wb: .8, sd: .3 }, { sd: 1, fr: .8 }, { an: 1, fr: .7 }, { bl: .6, br: .6, drowsy: .1 }];
+const cell = (e, i) => { if (seen) faceOn(e, IDS[friend], LOOK[i]); };
 function face() {
   const n = CAST[IDS[friend]][0]; $('feelWho').textContent = n; $('feelP').textContent = `Press a face and ${n} changes with it.`; $('feelGl').setAttribute('aria-label', `${n}, ${FEEL[mood][1].toLowerCase()}`);
   [...$('faces').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === mood); cell(b.firstChild, i); }); cell($('feelStill'), mood); feel.show(IDS[friend], ['expr_' + FEEL[mood][0]]);
 }
-FEEL.forEach(([, t], i) => $('faces').append(el('button', { type: 'button', onclick: () => { mood = i; face(); } }, el('i', { className: 'cell' }), t)));
+FEEL.forEach(([, t], i) => $('faces').append(el('button', { type: 'button', onclick: () => { mood = i; face(); } }, el('canvas', { className: 'cell', width: 168, height: 168 }), t)));
 $('prev').onclick = () => { friend = (friend + 19) % 20; face(); }; $('next').onclick = () => { friend = (friend + 1) % 20; face(); };
-face(); { const o = new IntersectionObserver(l => { if (l.at(-1).isIntersecting) { o.disconnect(); seen = true; face(); } }, { rootMargin: '600px' }); o.observe($('feel')); }
+face(); ready.then(() => seen && face()); { const o = new IntersectionObserver(l => { if (l.at(-1).isIntersecting) { o.disconnect(); seen = true; face(); } }, { rootMargin: '600px' }); o.observe($('feel')); }
 window.__below = { work, feel };
