@@ -9,7 +9,8 @@
 <meta name="description" content="Twenty mascots, twenty sounds, one record player. Tap a friend and it joins the song.">
 <meta name="theme-color" content="#a4c8fb">
 <link rel="icon" href="img/isle.webp">
-<link rel="stylesheet" href="song.css">
+<script src="gate/gate.js?v=1" data-world="3"></script>
+<link rel="stylesheet" href="song.css?v=2">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
 <link rel="preload" href="models/song/island.glb" as="fetch" crossorigin>
 <link rel="modulepreload" href="lib/three.module.min.js">
@@ -20,8 +21,8 @@
 <div class="air" aria-hidden="true"><i></i><i></i><i></i><img src="img/world0.webp" alt="" width="192" height="192"><img src="img/world1.webp" alt="" width="192" height="192"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 <header>
-  <a class="brand" href="https://ganeshuxcraft.in/"><img src="img/isle.webp" alt="" width="38" height="38">Mascot Gallery</a>
-  <nav aria-label="Page"><a href="house.html"><span class="wide">Visit their </span>house</a><button id="link" type="button" hidden>Copy<span class="wide"> song</span> link</button><button id="sound" type="button" aria-pressed="true">Sound on</button></nav>
+  <a class="brand" href="./" aria-current="page"><img src="img/isle.webp" alt="" width="38" height="38">Mascot Gallery</a>
+  <nav aria-label="Page"><a class="worlds" href="https://ganeshuxcraft.in/?w=3" aria-label="All worlds"><img src="img/worlds.webp" alt="" width="34" height="34"><span>All worlds</span></a><a href="house.html"><span class="wide">Visit their </span>house</a><button id="link" type="button" hidden>Copy<span class="wide"> song</span> link</button><button id="sound" type="button" aria-pressed="true">Sound on</button></nav>
 </header>
 <main>
   <section class="hello" id="hello">

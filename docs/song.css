@@ -46,3 +46,5 @@ h1 { font-weight: 700; font-size: clamp(46px, 5vw, 76px); line-height: .98; lett
 @media (max-width: 700px) { .brand { gap: 7px; font-size: 17px; white-space: nowrap } .brand img { width: 30px; height: 30px } }
 @media (max-width: 440px) { .brand img { display: none } }
 @media (max-width: 380px) { .desk { gap: 8px } .desk .go { min-width: 78px; padding: 0 12px } .more { flex: 1 1 0; min-width: 0; gap: 6px } .more button { padding: 0 6px; font-size: 15px } .more #all { min-width: 0 } }
+
+nav .worlds { gap: 6px; text-transform: none } @media (max-width: 700px) { nav .worlds { justify-content: center; min-width: 44px; padding: 5px } nav .worlds span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } }
