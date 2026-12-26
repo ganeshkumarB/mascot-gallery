@@ -4,47 +4,51 @@
 @font-face { font-family: F; src: url(fonts/Figtree-Bold.ttf); font-weight: 700; font-display: swap }
 :root { --ink: #14264f; --ease: cubic-bezier(.2, .8, .2, 1); --side: max(24px, env(safe-area-inset-left)); --low: max(28px, calc(env(safe-area-inset-bottom) + 12px)) }
 * { box-sizing: border-box; margin: 0 }
-html, body { height: 100%; overflow: hidden; overscroll-behavior: none }
-body { font: 500 17px/1.45 F, system-ui, sans-serif; color: var(--ink); background: radial-gradient(50% 45% at 60% 42%, #d6e6ff, #d6e6ff00), linear-gradient(#a4c8fb, #bcd5fa 45%, #c9d6f3 78%, #ccd3ec); -webkit-font-smoothing: antialiased }
+html { scroll-behavior: smooth; background: #f6f8fe }
+#record { position: relative; height: 100vh; height: 100svh; min-height: 340px; overflow: hidden; background: radial-gradient(50% 45% at 60% 42%, #d6e6ff, #d6e6ff00), linear-gradient(#a4c8fb, #bcd5fa 45%, #c9d6f3 78%, #ccd3ec) }
+body { font: 500 17px/1.45 F, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased }
 button, a { font: inherit; color: inherit } button { border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent } a { text-decoration: none }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 10px }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 [hidden] { display: none !important }
-.air { position: fixed; inset: 0; overflow: hidden }
+.air { position: absolute; inset: 0; overflow: hidden }
 .air i { position: absolute; border: 3px solid #ffffff5c; border-radius: 50%; filter: blur(3px); width: 46vw; height: 10vh; left: -12vw; top: 60vh } .air i:nth-child(2) { left: 68vw; top: 54vh } .air i:nth-child(3) { left: 26vw; top: 84vh; width: 54vw }
 .air img { position: absolute; width: clamp(170px, 24vw, 400px); height: auto; opacity: .42; filter: blur(5px) saturate(.85) brightness(1.1); left: -9vw; top: 16vh } .air img + img { left: auto; right: -9vw; top: 22vh }
-#gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab } #gl.hit { cursor: pointer } #gl.held { cursor: grabbing }
-header { position: fixed; z-index: 3; left: var(--side); right: var(--side); top: max(18px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; pointer-events: none } header > * { pointer-events: auto }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab } #gl.hit { cursor: pointer } #gl.held { cursor: grabbing }
+header { position: absolute; z-index: 3; left: var(--side); right: var(--side); top: max(18px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; pointer-events: none } header > * { pointer-events: auto }
 .brand { font-weight: 700; font-size: 21px; letter-spacing: -.02em; padding: 10px 0 }
-nav { display: flex; gap: 4px } nav > * { font-weight: 600; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 12px } nav > *:hover { background: #ffffff59 }
+header nav { display: flex; gap: 4px } header nav > * { font-weight: 600; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 12px } header nav > *:hover { background: #ffffff59 }
 .go { background: var(--ink); color: #fff; font-weight: 600; font-size: 17px; min-height: 50px; padding: 0 24px; border-radius: 14px; transition: background .2s, transform .2s var(--ease) } .go:hover { background: #22396f } .go:active { transform: scale(.97) }
-.hello { position: fixed; z-index: 2; left: var(--side); bottom: calc(var(--low) + 8px); width: min(430px, calc(100vw - 48px)); transition: opacity .35s, transform .5s var(--ease), visibility 0s } .hello > * { pointer-events: auto } .hello { pointer-events: none }
+.hello { position: absolute; z-index: 2; left: var(--side); bottom: calc(var(--low) + 8px); width: min(430px, calc(100vw - 48px)); transition: opacity .35s, transform .5s var(--ease), visibility 0s } .hello > * { pointer-events: auto } .hello { pointer-events: none }
 h1 { font-weight: 700; font-size: clamp(46px, 5vw, 76px); line-height: .98; letter-spacing: -.04em; text-wrap: balance } .hello p { margin: 16px 0 22px; font-size: 20px; max-width: 21em } .hello .wait { font-size: 15px; margin: 12px 0 0; min-height: 22px }
-.desk { position: fixed; z-index: 2; left: var(--side); right: var(--side); bottom: var(--low); display: flex; align-items: flex-end; justify-content: center; gap: 20px; pointer-events: none; transition: opacity .35s, transform .55s var(--ease), visibility 0s } .desk > * { pointer-events: auto }
+.desk { position: absolute; z-index: 2; left: var(--side); right: var(--side); bottom: var(--low); display: flex; align-items: flex-end; justify-content: center; gap: 20px; pointer-events: none; transition: opacity .35s, transform .55s var(--ease), visibility 0s } .desk > * { pointer-events: auto }
 .desk::before { content: ''; position: absolute; z-index: -1; inset: -70px calc(var(--side) * -1) calc(var(--low) * -1); background: linear-gradient(#dfe7fb00, #dfe7fbd9 52%, #dfe7fb); pointer-events: none }
-.desk .go { min-width: 98px } .more { display: flex; gap: 8px } .more button { min-height: 50px; padding: 0 18px; border-radius: 14px; background: #fff; font-weight: 600; font-size: 16px; white-space: nowrap } .more button:hover { background: #eaf1ff } .more #all { min-width: 106px }
+.desk .go { min-width: 98px } .more { display: flex; gap: 8px } .more button { min-height: 50px; padding: 0 18px; border-radius: 14px; background: #fff; font-weight: 600; font-size: 16px; white-space: nowrap } .more button:hover { background: #eaf1ff } .more #every { min-width: 106px }
 .cast { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 26px 4px 0; overscroll-behavior-x: contain }
 .cast button { position: relative; flex: 0 0 auto; width: 46px; height: 64px; padding: 0 0 10px; display: flex; align-items: flex-end; justify-content: center } .cast img { width: 38px; height: 52px; object-fit: contain; object-position: bottom; transition: transform .35s var(--ease); transform-origin: 50% 100% }
 .cast button:hover img { transform: translateY(-4px) scale(1.08) } .cast [aria-pressed=true] img { transform: translateY(-9px) scale(1.2) }
 .cast button::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: var(--ink); opacity: .28; transition: width .3s var(--ease), margin .3s var(--ease), opacity .3s } .cast [aria-pressed=true]::after { width: 20px; margin-left: -10px; opacity: 1 }
-.intro .desk { opacity: 0; transform: translateY(24px); visibility: hidden; transition: opacity .3s, transform .3s, visibility 0s .3s } body:not(.intro) .hello { opacity: 0; transform: translateX(-24px); visibility: hidden; transition: opacity .3s, transform .35s, visibility 0s .35s }
-.tag { position: fixed; z-index: 2; left: 0; top: 0; pointer-events: none; background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; line-height: 1.25; padding: 8px 13px; border-radius: 12px; white-space: nowrap; opacity: 0; transition: opacity .18s } .tag.on { opacity: 1 } .tag span { font-weight: 500; color: #cfdcff; margin-left: 7px }
+.intro .tunes { opacity: 0; visibility: hidden } .intro .desk { opacity: 0; transform: translateY(24px); visibility: hidden; transition: opacity .3s, transform .3s, visibility 0s .3s } body:not(.intro) .hello { opacity: 0; transform: translateX(-24px); visibility: hidden; transition: opacity .3s, transform .35s, visibility 0s .35s }
+.tag { position: absolute; z-index: 2; left: 0; top: 0; pointer-events: none; background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; line-height: 1.25; padding: 8px 13px; border-radius: 12px; white-space: nowrap; opacity: 0; transition: opacity .18s } .tag.on { opacity: 1 } .tag span { font-weight: 500; color: #cfdcff; margin-left: 7px }
 .off { position: fixed; z-index: 5; inset: auto 24px 24px; background: #fff; padding: 18px; border-radius: 14px } .off a { text-decoration: underline }
 .flat #gl { display: none } .flat .air { background: url(img/song.webp) 60% 42% / min(1300px, 130vw) auto no-repeat }
 @media (max-width: 1240px) { .desk { flex-wrap: wrap; gap: 12px } .cast { order: -1; flex: 1 0 100%; justify-content: flex-start; margin: 0 calc(var(--side) * -1); padding-inline: var(--side) } .desk .go { flex: 0 1 auto } }
 @media (max-width: 1240px) and (min-width: 980px) { .cast { justify-content: center } }
-@media (max-width: 700px) { :root { --side: 20px } h1 { font-size: 46px } .hello p { font-size: 18px; margin: 12px 0 18px } .brand { font-size: 19px } nav { gap: 0 } nav > * { font-size: 15px; padding: 10px 7px; white-space: nowrap } .more { flex: 1 } .more button { flex: 1; padding: 0 8px } .desk .go { padding: 0 18px; min-width: 92px } .cast button { width: 50px } }
+@media (max-width: 700px) { :root { --side: 20px } h1 { font-size: 46px } .hello p { font-size: 18px; margin: 12px 0 18px } .brand { font-size: 19px } header nav { gap: 0 } header nav > * { font-size: 15px; padding: 10px 7px; white-space: nowrap } .more { flex: 1 } .more button { flex: 1; padding: 0 8px } .desk .go { padding: 0 18px; min-width: 92px } .cast button { width: 50px } }
 @media (max-height: 520px) { h1 { font-size: 36px } .hello p { font-size: 16px; margin: 8px 0 12px } .desk { flex-wrap: nowrap } .cast { order: 0; flex: 1 1 0; margin: 0; padding: 26px 4px 0 } }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation: none !important } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation: none !important } html { scroll-behavior: auto } }
 @media (max-width: 1180px) and (min-width: 901px) { .hello p { max-width: 13.5em } } 
 
-.tunes { position: fixed; z-index: 3; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; border: 0; padding: 4px; border-radius: 15px; background: #ffffff8c; white-space: nowrap }
+.tunes { position: absolute; z-index: 3; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; border: 0; padding: 4px; border-radius: 15px; background: #ffffff8c; white-space: nowrap; transition: opacity .35s }
 .tunes label { cursor: pointer; border-radius: 11px } .tunes input { position: absolute; opacity: 0; width: 1px; height: 1px } .tunes span { display: flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 11px; font-weight: 600; font-size: 16px } .tunes label:hover span { background: #ffffff80 } .tunes :checked + span { background: var(--ink); color: #fff } .tunes :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px }
 @media (max-width: 1000px) { .tunes { top: calc(max(18px, env(safe-area-inset-top)) + 52px) } .tunes span { min-height: 44px } } @media (max-width: 700px) { .tunes span { padding: 0 12px; font-size: 15px } } @media (max-height: 520px) { .tunes { top: 10px } .tunes span { font-size: 14px; padding: 0 10px } }
-.brand { display: flex; align-items: center; gap: 10px } nav a { display: flex; align-items: center } nav a .wide { white-space: pre }
-@media (max-width: 1100px) { nav .wide { display: none } nav a { text-transform: capitalize } }
+.brand { display: flex; align-items: center; gap: 10px } header nav a { display: flex; align-items: center } header nav a .wide { white-space: pre } header nav .tight { display: none } #down { gap: 7px } #sound { display: flex; align-items: center; justify-content: center } #sound svg { display: none }
+@media (max-width: 1100px) { header nav .wide { display: none } header nav .tight { display: inline } }
 @media (max-width: 700px) { .brand { gap: 7px; font-size: 17px; white-space: nowrap } .brand img { width: 30px; height: 30px } }
 @media (max-width: 440px) { .brand img { display: none } }
-@media (max-width: 380px) { .desk { gap: 8px } .desk .go { min-width: 78px; padding: 0 12px } .more { flex: 1 1 0; min-width: 0; gap: 6px } .more button { padding: 0 6px; font-size: 15px } .more #all { min-width: 0 } }
+@media (max-width: 380px) { .desk { gap: 8px } .desk .go { min-width: 78px; padding: 0 12px } .more { flex: 1 1 0; min-width: 0; gap: 6px } .more button { padding: 0 6px; font-size: 15px } .more #every { min-width: 0 } }
 
-nav .worlds { gap: 6px; text-transform: none } @media (max-width: 700px) { nav .worlds { justify-content: center; min-width: 44px; padding: 5px } nav .worlds span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } }
+header nav .worlds { gap: 6px; text-transform: none } @media (max-width: 700px) { header nav .worlds { justify-content: center; min-width: 44px; padding: 5px } header nav .worlds span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } }
+@media (max-width: 700px) { #sound { min-width: 44px } #sound svg { display: block } #sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } #down { gap: 4px } }
+@media (max-height: 520px) and (max-width: 1000px) { .tunes { top: 14px; left: 46% } .brand { font-size: 17px } .brand img { width: 30px; height: 30px } header nav { gap: 0 } header nav > * { font-size: 15px; padding: 10px 7px; white-space: nowrap } header nav .worlds { justify-content: center; min-width: 44px; padding: 5px } header nav .worlds span, #sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } #sound { min-width: 44px } #sound svg { display: block } }
+@media (max-height: 520px) and (max-width: 760px) { .brand img { display: none } .tunes span { padding: 0 7px; font-size: 13px } #link { display: none } }

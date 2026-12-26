@@ -6,23 +6,23 @@ html.meeting{overflow:hidden}
 .m-stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #mGl{touch-action:none}#mAir{pointer-events:none}
 .m-top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) 0 max(32px,env(safe-area-inset-left));pointer-events:none}
-.m-top h2{font:600 clamp(34px,3.6vw,54px)/1.05 SG,sans-serif;letter-spacing:-.03em}.m-top h2:focus{outline:0}
+.m-top h2{font:700 clamp(34px,3.6vw,54px)/1.05 F,system-ui,sans-serif;letter-spacing:-.03em}.m-top h2:focus{outline:0}
 .m-tools{display:flex;gap:8px;pointer-events:auto}
 .m-tools button,.m-side{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#ffffffd9}
 .m-tools button:hover,.m-side:hover{background:#fff}
 .m-side{position:absolute;top:50%;margin-top:-24px}.pair .m-side{display:none}.m-side.prev{left:20px}.m-side.next{right:20px}
 #mSay{position:absolute;left:50%;top:calc(86px + env(safe-area-inset-top));translate:-50% 0;width:max-content;max-width:min(380px,calc(100% - 150px));padding:14px 20px;border-radius:18px;background:#fff;font-size:18px;line-height:1.4;box-shadow:0 8px 24px #30406a24;pointer-events:none;text-wrap:balance}
 #mSay.two{left:28%;max-width:min(330px,46%)}#mSay.two.right{left:72%}
-#mSay b{display:block;font:600 16px SG,sans-serif}
+#mSay b{display:block;font:600 16px F,system-ui,sans-serif}
 #mSay span{opacity:.0;transition:opacity .12s}#mSay span.on{opacity:1}
 #mLoad{position:absolute;left:24px;right:24px;top:45%;text-align:center;font-weight:600}
 #mAsk{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;width:min(480px,calc(100% - 48px))}
 #mAsk label{display:block;text-align:center;font-weight:600;margin-bottom:8px}
 #mAsk div{display:flex;padding:6px;border-radius:18px;background:#fff;box-shadow:0 8px 24px #30406a1f}
-#mAsk div:focus-within{outline:3px solid #3b45c4;outline-offset:2px}
-#mAsk input{flex:1;min-width:0;height:44px;padding:0 14px;border:0;background:none;font:500 17px IN,system-ui,sans-serif;color:inherit;outline:0}
-#mAsk input::placeholder{color:#64627a;opacity:1}
-#mAsk button{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--ink);color:#fff}#mAsk button:hover{background:#34324a}
+#mAsk div:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+#mAsk input{flex:1;min-width:0;height:44px;padding:0 14px;border:0;background:none;font:500 17px F,system-ui,sans-serif;color:inherit;outline:0}
+#mAsk input::placeholder{color:#566388;opacity:1}
+#mAsk button{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:var(--ink);color:#fff}#mAsk button:hover{background:#22396f}
 .m-panel{display:flex;flex-direction:column;min-height:0;background:#fff}
 #mTabs{display:flex;gap:4px;margin:24px 24px 0;padding:4px;border-radius:14px;background:#eeeff5}
 #mTabs button{flex:1;min-height:44px;border-radius:11px;font-weight:600;color:var(--soft)}
@@ -34,12 +34,12 @@ html.meeting{overflow:hidden}
 .chip{width:clamp(64px,5.2vw,80px);height:auto;aspect-ratio:1;transition:transform .2s cubic-bezier(.3,1.6,.6,1)}
 .m-faces button:hover .chip{transform:scale(1.09) rotate(-3deg)}
 .m-faces button:hover{background:#f4f5fa}
-.m-panel [aria-pressed=true]{background:#e4e7fb;box-shadow:inset 0 0 0 2px #3b45c4}
-.m-power{width:100%;min-height:56px;border-radius:16px;font:600 18px SG,sans-serif;background:var(--ink);color:#fff}
-.m-power:hover{background:#34324a}.m-panel .m-power[aria-pressed=true]{background:#3b45c4;box-shadow:none}
+.m-panel [aria-pressed=true]{background:#e4e7fb;box-shadow:inset 0 0 0 2px var(--ink)}
+.m-power{width:100%;min-height:56px;border-radius:16px;font:600 18px F,system-ui,sans-serif;background:var(--ink);color:#fff}
+.m-power:hover{background:#22396f}.m-panel .m-power[aria-pressed=true]{background:var(--ink);box-shadow:none}
 .m-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .m-acts button{min-height:48px;padding:0 14px;border-radius:14px;background:#f1f2f8;text-align:left;font-weight:500}.m-acts button:hover{background:#e6e8f3}
-.m-pal{display:flex;align-items:center;gap:14px}.m-pal b{flex:1;font:600 22px SG,sans-serif}.m-pal button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600}.m-pal button:hover{background:#f1f2f8}
+.m-pal{display:flex;align-items:center;gap:14px}.m-pal b{flex:1;font:600 22px F,system-ui,sans-serif}.m-pal button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600}.m-pal button:hover{background:#f1f2f8}
 @media (max-width:820px){
   #meet[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 42%}
   .m-top{padding:calc(12px + env(safe-area-inset-top)) 14px 0 20px}.m-top h2{font-size:32px}

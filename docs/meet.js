@@ -1,10 +1,10 @@
 // One mascot on its own: it says hi in its own voice, shows every feeling, does things, answers touch and typed words, and can have a friend over.
 import * as T from 'three';
-import { CAST, MORE } from './cast.js?v=4';
-import { again, gltf, light, mascot, matte, points, settle, sharpen, SMALL } from './kit.js?v=4';
-import { dress, paint, ready, REST } from './faces.js?v=4';
-import { say, quiet, play, call, tune, beat, sound, chime } from './voice.js?v=4';
-import { read } from './words.js?v=4';
+import { CAST, MORE } from './cast.js?v=5';
+import { again, gltf, light, mascot, matte, points, settle, sharpen, SMALL } from './kit.js?v=5';
+import { dress, paint, ready, REST } from './faces.js?v=5';
+import { say, quiet, play, call, tune, beat, sound, chime } from './voice.js?v=5';
+import { read } from './words.js?v=5';
 const IDS = Object.keys(CAST), calm = matchMedia('(prefers-reduced-motion: reduce)'), TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), any = l => l[Math.floor(Math.random() * l.length)];
 const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, name = id => CAST[id][0];
 
@@ -83,7 +83,7 @@ async function load(id) { if (!cache.has(id)) { const p = again(() => gltf.loadA
 
 // ---------- small things in the air ----------
 let bits = []; const heartAt = (r) => { ax.beginPath(); ax.moveTo(0, r * .95); ax.bezierCurveTo(-r * 1.7, -r * .15, -r * .8, -r * 1.25, 0, -r * .4); ax.bezierCurveTo(r * .8, -r * 1.25, r * 1.7, -r * .15, 0, r * .95); ax.fill(); }, starAt = r => { ax.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? r * .5 : r, a = -Math.PI / 2 + i * Math.PI / 5; ax.lineTo(Math.cos(a) * q, sin(a) * q); } ax.closePath(); ax.fill(); };
-const word = (t, r) => { ax.font = `700 ${r * 2.4}px SG,sans-serif`; ax.textAlign = 'center'; ax.textBaseline = 'middle'; ax.lineWidth = r * .5; ax.lineJoin = 'round'; ax.strokeStyle = '#fff'; ax.strokeText(t, 0, 0); ax.fillText(t, 0, 0); };
+const word = (t, r) => { ax.font = `700 ${r * 2.4}px F,sans-serif`; ax.textAlign = 'center'; ax.textBaseline = 'middle'; ax.lineWidth = r * .5; ax.lineJoin = 'round'; ax.strokeStyle = '#fff'; ax.strokeText(t, 0, 0); ax.fillText(t, 0, 0); };
 const BIT = { heart: ['#f0365e', heartAt], star: ['#ffb400', starAt], spark: ['#ff8a1f', starAt], note: ['#3b2f8f', r => word(Math.random() < 2 ? '♪' : '', r * 1.2)], ask: ['#3b45c4', r => word('?', r * 1.3)], wow: ['#e0322f', r => word('!', r * 1.5)], zed: ['#4a57b8', r => word('z', r * 1.1)], steam: ['#ffffff', r => { ax.beginPath(); ax.arc(0, 0, r, 0, TAU); ax.fill(); }], puff: ['#ffffffcc', r => { ax.beginPath(); ax.arc(0, 0, r, 0, TAU); ax.fill(); }], crumb: ['#b9742f', r => ax.fillRect(-r / 3, -r / 3, r * .7, r * .7)], paper: ['', r => ax.fillRect(-r / 2, -r / 3, r, r * .6)], bubble: ['#ffffff', r => { ax.globalAlpha *= .9; ax.beginPath(); ax.arc(0, 0, r * 1.7, 0, TAU); ax.fillStyle = '#ffffff40'; ax.fill(); ax.lineWidth = 2; ax.strokeStyle = '#ffffff'; ax.stroke(); ax.beginPath(); ax.arc(-r * .55, -r * .6, r * .36, 0, TAU); ax.fillStyle = '#fff'; ax.fill(); }] };
 const PAPER = ['#ff5a7a', '#ffc02e', '#35c98a', '#3a9bff', '#9a5cf5'];
 function puff(s, kind, n = 5, y = 1.25, wide = .3) { if (calm.matches || !s) return; const k = H / 700; for (let i = 0; i < n; i++) { const [x, Y] = s.at(kind === 'puff' ? .03 : y, rnd(-wide, wide)), up = kind === 'crumb' ? 40 : kind === 'paper' ? 330 : kind === 'puff' ? 14 : kind === 'bubble' ? 46 : 70; bits.push({ kind, x, y: Y, vx: rnd(-1, 1) * (kind === 'paper' ? 190 : kind === 'puff' ? 120 : kind === 'bubble' ? 60 : 34) * k, vy: -up * rnd(.7, 1.3) * k, g: (kind === 'paper' ? 420 : kind === 'crumb' ? 500 : 0) * k, r: rnd(.8, 1.25) * (kind === 'crumb' ? 8 : kind === 'puff' ? 9 : 13) * cl(k, .7, 1.4), t: -i * (/paper|puff|crumb/.test(kind) ? .01 : .16), d: kind === 'bubble' ? 3.2 : /paper/.test(kind) ? 2.2 : kind === 'puff' ? .5 : 1.5, a: rnd(-.4, .4), w: rnd(-3, 3), c: BIT[kind][0] || any(PAPER) }); } }
@@ -221,7 +221,7 @@ async function show(id, loud = true) {
   star = s; s.root.position.set(0, 0, 0); s.x = s.tx = 0; s.want = s.ry = 0; Object.assign(s.lift, { x: 0, y: 0, vy: 0, on: false }); s.begin(); s.rest(); scene.add(s.root); wide = 0; look(); still = clock; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   s.clip('expr_happy'); s.over = { sm: 1 }; s.go('wave', 2.2); s.back = clock + 7; if (loud) await speak(s, MORE[id].hi);
 }
-export function open(id, push = true, loud = true) { if (!CAST[id]) return; if (opened) return show(id, loud); opened = 1; document.documentElement.classList.add('meeting'); D.showModal(); soundUi(); showTab(0); if (push) history.pushState({ meet: 1 }, '', '#' + id); $('mName').focus({ preventScroll: true }); show(id, loud); }
+export function open(id, push = true, loud = true) { if (!CAST[id]) return; if (opened) return show(id, loud); opened = 1; document.documentElement.classList.add('meeting'); dispatchEvent(new Event('meet')); D.showModal(); soundUi(); showTab(0); if (push) history.pushState({ meet: 1 }, '', '#' + id); $('mName').focus({ preventScroll: true }); show(id, loud); }
 function shut() { if (!opened) return; opened = 0; hush(); queue++; if (pal) sendHome(true); if (star) { star.begin(); star.rest(); scene.remove(star.root); star = null; } document.documentElement.classList.remove('meeting'); D.close(); dispatchEvent(new Event('met')); }
 const leave = () => { if (history.state?.meet) history.back(); else { history.replaceState({}, '', location.pathname + location.search); shut(); } };
 $('mClose').onclick = leave; D.addEventListener('cancel', e => { e.preventDefault(); leave(); });

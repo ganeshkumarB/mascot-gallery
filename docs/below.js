@@ -1,9 +1,9 @@
-// The page under the house: the shelf, the sample inbox and the nine feelings. Everything works without WebGL, with pictures in place of the live mascots.
+// The page under the record player: the shelf, the sample inbox and the nine feelings. Everything works without WebGL, with pictures in place of the live mascots.
 import * as T from 'three';
-import { CAST } from './cast.js?v=4';
-import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=4';
-import { dress, ready } from './faces.js?v=4';
-import { faceOn } from './meet.js?v=4';
+import { CAST } from './cast.js?v=5';
+import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=5';
+import { dress, ready } from './faces.js?v=5';
+import { faceOn, open } from './meet.js?v=5';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), IDS = Object.keys(CAST);
 
@@ -53,7 +53,7 @@ const TEAMS = [['The Creators', 'pixi flare minty chroma'], ['The Motion Masters
 const SIZE = {pixi: [200,325], flare: [171,349], minty: [183,295], chroma: [262,326], zipp: [202,262], bouncy: [235,318], aqua: [185,316], ember: [179,288], byte: [209,290], nex: [183,264], orbit: [238,288], tally: [179,310], cloudy: [214,283], shelly: [208,267], wisy: [184,284], lumi: [183,296], glitch: [191,286], prism: [279,290], chaos: [296,321], nova: [225,318]};
 for (const [name, ids] of TEAMS) $('shelf').append(el('div', { className: 'team' }, el('h3', { textContent: name }), ...ids.split(' ').map(id => {
   const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
-  return el('button', { type: 'button', className: 'pal', onclick: () => dispatchEvent(new CustomEvent('visit', { detail: id })) }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: CAST[id][1] }));
+  return el('button', { type: 'button', className: 'pal', onclick: () => open(id) }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: CAST[id][1] }));
 })));
 const still = () => { $('allP').textContent = 'Five teams of four.'; for (const b of document.querySelectorAll('.pal')) b.disabled = true; };
 if (document.body.classList.contains('flat')) still(); else addEventListener('flat', still);

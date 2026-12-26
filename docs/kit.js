@@ -1,4 +1,4 @@
-// Shared by the house and the sections under it: loading a mascot and giving it the matte look. The files are never changed.
+// Shared by the record player, the sections under it and the view of one mascot: loading a mascot and giving it the matte look. The files are never changed.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';

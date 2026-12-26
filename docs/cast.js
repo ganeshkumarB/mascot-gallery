@@ -21,16 +21,6 @@ export const CAST = {
   chaos: ['Chaos', 'Chaos Shift', ['We were two jesters who could not agree on a costume. We settled on both.', 'Left side says hi. Right side says bye.']],
   nova: ['Nova', 'Supernova Expansion', ['I fell from the sky on purpose. I wanted to see who was making all those wishes.', 'Make one now. I am listening.']]
 };
-// box = x0, x1, z0, z1 in the house plan, front = how far forward the room starts
-export const ROOMS = {
-  attic: { name: 'Attic', text: 'Where ideas get painted.', box: [-4.1, 4.1, 6.3, 9.15] },
-  bedroom: { name: 'Bedroom', text: 'Quiet, please.', box: [-6.4, -2.2, 3.3, 6.2] },
-  bathroom: { name: 'Bathroom', text: 'More foam than water.', box: [-2.0, 1.5, 3.3, 6.2] },
-  study: { name: 'Study', text: 'Books, a desk and one small moon.', box: [1.7, 6.4, 3.3, 6.2] },
-  kitchen: { name: 'Kitchen', text: 'Something is in the oven.', box: [-6.4, -1.7, .3, 3.2] },
-  living: { name: 'Living room', text: 'The loud one.', box: [-1.5, 6.4, .3, 3.2] },
-  garden: { name: 'Garden', text: 'Shoes off, everybody out.', box: [-8.2, 8.2, -.2, 2.6], front: -4.6 }
-};
 
 // hi: said when somebody opens their view. joke: their own. re: what they answer a friend. bg: colours of their stage.
 export const MORE = {
