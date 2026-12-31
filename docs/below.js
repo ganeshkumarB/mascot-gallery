@@ -1,9 +1,9 @@
-// The page under the record player: the shelf and the sample inbox. Everything works without WebGL, with pictures in place of the live mascots.
+// The page under the record player: the sheet of stamps and the sample inbox. Everything works without WebGL, with pictures in place of the live mascots.
 import * as T from 'three';
 import { CAST } from './cast.js?v=5';
 import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=7';
 import { dress } from './faces.js?v=7';
-import { open } from './meet.js?v=7';
+import { open } from './meet.js?v=8';
 import { PARTS, player } from './band.js?v=6';
 import { sound } from './voice.js?v=5';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
@@ -52,18 +52,28 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { wo
 
 // ---------- all twenty ----------
 const TEAMS = [['The Creators', 'pixi flare minty chroma'], ['The Motion Masters', 'zipp bouncy aqua ember'], ['The Intelligence Squad', 'byte nex orbit tally'], ['The Guardians', 'cloudy shelly wisy lumi'], ['The Wildcards', 'glitch prism chaos nova']];
-const SIZE = {pixi: [232,324], flare: [216,376], minty: [223,301], chroma: [262,326], zipp: [235,251], bouncy: [235,318], aqua: [240,316], ember: [203,311], byte: [230,290], nex: [201,266], orbit: [280,295], tally: [196,311], cloudy: [218,283], shelly: [208,267], wisy: [191,293], lumi: [204,296], glitch: [199,295], prism: [279,290], chaos: [296,321], nova: [254,315]};
-for (const [name, ids] of TEAMS) $('shelf').append(el('div', { className: 'team' }, el('h3', { textContent: name }), ...ids.split(' ').map(id => {
-  const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp?v=2.5`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
-  const hear = steps => sound.on && player.solo(id, steps, () => { if (!calm.matches) i.animate([{ transform: 'translateY(0) scale(1.05, .94)' }, { transform: 'translateY(-13px) scale(.98, 1.04)', offset: .45 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); }); let t;
-  const b = el('button', { type: 'button', className: 'pal', onclick: e => { clearTimeout(t); if (e.pointerType === 'touch') { player.wake(); hear(6); } open(id); } }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: PARTS[id][0] }));
-  b.onpointerenter = e => { if (e.pointerType === 'mouse') t = setTimeout(hear, 110); }; b.onfocus = () => { if (b.matches(':focus-visible')) t = setTimeout(hear, 250); };   // a short wait, so a pointer on its way to somewhere else stays silent
-  b.onpointerleave = b.onblur = e => { clearTimeout(t); if (e.pointerType !== 'touch') player.hush(); }; return b;
-})));
-const mouse = matchMedia('(hover: hover)').matches; $('allP').textContent = mouse ? 'Point at anyone to hear their part of the song. Press to meet them.' : 'Tap anyone to hear their part of the song and meet them.';
+// one sheet of stamps. Meeting a friend puts a postmark on its stamp; this browser remembers which, nothing is sent anywhere
+const SHEET = 'nova byte minty flare cloudy glitch shelly pixi wisy aqua chaos tally bouncy nex zipp lumi prism orbit ember chroma'.split(' '), TEAM = Object.fromEntries(TEAMS.flatMap(([t, l]) => l.split(' ').map(id => [id, t]))), stamps = {};
+let met = {}; try { met = JSON.parse(localStorage.getItem('mascots-met')) || {}; } catch { /* no storage: postmarks last until the page closes */ }
+const mouse = matchMedia('(hover: hover)').matches, pic = (id, n = '') => el('img', { src: `img/stamp/${id}${n}.webp?v=1`, alt: '', width: 400, height: 500, loading: 'lazy', draggable: false });
+const post = d => { const s = el('span', { className: 'post' }), [y, m, day] = d.split('-'); s.innerHTML = `<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="40" cy="40" r="36"/><circle cx="40" cy="40" r="29" stroke-width="1.6"/></g><g fill="currentColor" text-anchor="middle" font-family="F,system-ui,sans-serif" font-weight="700"><text x="40" y="38" font-size="19">${+day}</text><text x="40" y="54" font-size="14">${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1] || ''}</text></g></svg>`; return s; };
+const caption = $('who'), label = id => { const n = Object.keys(met).filter(k => stamps[k]).length; caption.replaceChildren(...id ? [el('b', { textContent: CAST[id][0] }), el('span', { textContent: PARTS[id][0] }), el('span', { textContent: TEAM[id] })] : [el('b', { textContent: n === 20 ? 'All twenty met' : `${n} of 20 met` }), el('span', { textContent: n === 20 ? 'The sheet is full.' : n ? 'Each one you meet gets a postmark.' : 'Meet a friend to get its postmark.' })]); };
+const mark = (id, fresh) => { const b = stamps[id]; if (!b || b.querySelector('.post')) return; const p = post(met[id]); b.querySelector('.paper').append(p); b.append(el('span', { className: 'sr', textContent: ', met' })); if (fresh && !calm.matches) p.animate([{ opacity: 0, transform: 'rotate(-14deg) scale(1.9)' }, { opacity: 1, transform: 'rotate(-14deg) scale(.94)', offset: .7 }, { opacity: 1, transform: 'rotate(-14deg)' }], { duration: 260, delay: fresh * 90 + 120, fill: 'backwards', easing: 'cubic-bezier(.5,0,.9,.6)' }); };
+for (const id of SHEET) {
+  const i = pic(id), art = el('span', { className: 'art' }, i, ...mouse ? [pic(id, '-2')] : []), hear = steps => sound.on && player.solo(id, steps, () => { if (!calm.matches) art.animate([{ transform: 'none' }, { transform: 'translateY(-5%) scale(1.03)', offset: .4 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); }); let t;
+  const b = stamps[id] = el('button', { type: 'button', className: 'stamp', onclick: e => { clearTimeout(t); if (e.pointerType === 'touch') { player.wake(); hear(6); } open(id); } }, el('span', { className: 'paper' }, el('span', { className: 'win' }, art), el('b', { textContent: CAST[id][0] })), el('span', { className: 'sr', textContent: ', ' + PARTS[id][0] }));
+  b.onpointerenter = e => { if (e.pointerType === 'mouse') { label(id); t = setTimeout(hear, 110); } }; b.onfocus = () => { if (b.matches(':focus-visible')) { label(id); t = setTimeout(hear, 250); } };   // a short wait, so a pointer on its way to somewhere else stays silent
+  b.onpointerleave = b.onblur = e => { clearTimeout(t); label(); if (e.pointerType !== 'touch') player.hush(); };
+  $('sheet').insertBefore(b, caption); if (met[id]) mark(id);
+}
+label(); let fresh = [];
+const see = id => { if (met[id]) return; const d = new Date(); met[id] = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); fresh.push(id); try { localStorage.setItem('mascots-met', JSON.stringify(met)); } catch { /* kept until the page closes */ } };
+addEventListener('seen', e => see(e.detail)); if (document.documentElement.classList.contains('meeting') && CAST[location.hash.slice(1)]) see(location.hash.slice(1));   // a link straight to a friend opens it before this runs
+addEventListener('met', () => { fresh.forEach((id, n) => mark(id, n + 1)); fresh = []; label(); });   // the postmarks land when you are back at the sheet
+$('allP').textContent = mouse ? 'All twenty, one stamp each. Point at one to hear it. Press it to meet the friend.' : 'All twenty, one stamp each. Tap one to hear it and meet the friend.';
 // browsers stay silent until the first press on a page: say so where it matters
 const wakeUp = $('hear'), quiet = () => { wakeUp.hidden = !mouse || player.awake || document.body.classList.contains('flat'); }; wakeUp.onclick = () => { player.wake(); if (!player.loud) $('sound').click(); sound.on = true; $('allT').focus({ preventScroll: true }); wakeUp.hidden = true; player.solo('pixi', 12); }; new IntersectionObserver(quiet, { rootMargin: '200px' }).observe($('all')); addEventListener('pointerup', () => setTimeout(quiet, 300)); addEventListener('meet', () => setTimeout(() => player.hush(), 1100));
-const still = () => { $('allP').textContent = 'Five teams of four.'; for (const b of document.querySelectorAll('.pal')) b.disabled = true; };
+const still = () => { $('allP').textContent = 'All twenty, one stamp each.'; for (const b of document.querySelectorAll('.stamp')) b.disabled = true; caption.hidden = true; };
 if (document.body.classList.contains('flat')) still(); else addEventListener('flat', still);
 
 // ---------- at work in a product: one chat, from an empty inbox to solved ----------

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* links to the old house: a room goes to the shelf, a mascot (…/#lumi) opens by itself. Song links look like #beach=lumi.minty. */ if (/^#(attic|bedroom|bathroom|study|kitchen|living|garden)$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#all");</script>
+<script>/* links to the old house: a room goes to the stamps, a mascot (…/#lumi) opens by itself. Song links look like #beach=lumi.minty. */ if (/^#(attic|bedroom|bathroom|study|kitchen|living|garden)$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#all");</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:type" content="website"><meta property="og:title" content="Mascot Gallery"><meta property="og:description" content="Twenty mascots, twenty sounds, one record player.">
 <title>Mascot Gallery</title>
@@ -11,7 +11,7 @@
 <link rel="icon" href="img/isle.webp">
 <script src="gate/gate.js?v=2" data-world="3"></script>
 <link rel="stylesheet" href="song.css?v=5">
-<link rel="stylesheet" href="below.css?v=2">
+<link rel="stylesheet" href="below.css?v=3">
 <link rel="stylesheet" href="meet.css?v=3">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
 <link rel="preload" href="models/song/island.glb" as="fetch" crossorigin>
@@ -46,8 +46,8 @@
 </div>
 <div id="below">
 <section id="all" aria-labelledby="allT">
-  <div class="head"><h2 id="allT" tabindex="-1">All twenty.</h2><p id="allP">Five teams of four. Pick anyone.</p><button id="hear" type="button" hidden>Turn the sound on</button></div>
-  <div id="shelf"></div>
+  <div class="head"><h2 id="allT" tabindex="-1">Collect them.</h2><p id="allP">All twenty, one stamp each.</p><button id="hear" type="button" hidden>Turn the sound on</button></div>
+  <div id="sheet"><p id="who"></p></div>
 </section>
 <section id="work" aria-labelledby="workT">
   <div class="side">
@@ -80,7 +80,7 @@
 </div>
 </main>
 <script type="module" src="song.js?v=8"></script>
-<script type="module" src="below.js?v=8"></script>
+<script type="module" src="below.js?v=9"></script>
 <noscript><p class="off">This page plays music and shows live mascots, so it needs JavaScript.</p></noscript>
 </body>
 </html>

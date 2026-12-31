@@ -233,7 +233,7 @@ $('mFiles').addEventListener('focusout', e => { if (e.relatedTarget && !e.relate
 
 const ASK = ['Try dance', 'Try sing and jump', 'Try say good morning', 'Try சிரி', 'Try tell me a joke'];
 
-async function show(id, loud = true) {
+async function show(id, loud = true) { dispatchEvent(new CustomEvent('seen', { detail: id }));
   files(false); $('mGet').setAttribute('aria-label', `Download ${name(id)}`); hush(); queue++; if (pal) sendHome(true); if (star) { star.begin(); star.rest(); scene?.remove(star.root); star = null; } home = id; bits = []; const [a, b] = MORE[id].bg; D.style.setProperty('--a', a); D.style.setProperty('--b', b); $('mName').textContent = name(id); const label = `Tell ${name(id)} what to do`; $('mAsk').firstElementChild.textContent = label; $('mIn').placeholder = ASK[IDS.indexOf(id) % ASK.length];
   const i = IDS.indexOf(id); $('mPrev').setAttribute('aria-label', `Previous: ${name(IDS[(i + 19) % 20])}`); $('mNext').setAttribute('aria-label', `Next: ${name(IDS[(i + 1) % 20])}`); panels(); ready.then(() => home === id && opened && !pal && panels());
   if (!init()) { $('mLoad').hidden = false; $('mLoad').textContent = 'This browser cannot show the 3D mascots.'; if (loud) speak({ id }, MORE[id].hi); return; }

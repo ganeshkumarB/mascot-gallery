@@ -1,6 +1,6 @@
 # Mascot Gallery
 
-Twenty mascots on one page. First a record player: tap a mascot and its sound joins the song. Below it: all twenty by team, four moments in a product, nine feelings. Click any mascot there to open it alone, with its feelings, actions and friends.
+Twenty mascots on one page. First a record player: tap a mascot and its sound joins the song. Below it: a sheet of twenty stamps, one for each mascot, postmarked once you have met it, four moments in a product, nine feelings. Click any mascot there to open it alone, with its feelings, actions and friends.
 
 - `docs/` is the live page (GitHub Pages serves it as it is). Run: `python3 -m http.server 8841 -d docs`.
 - `docs/index.html` the page, `song.js` the island, `band.js` the three songs, `below.js` the sections under it, `meet.js` one mascot alone, `cast.js` names, powers and lines, `kit.js` shared loading.
@@ -12,3 +12,5 @@ Twenty mascots on one page. First a record player: tap a mascot and its sound jo
 - `tools/` still holds the Blender scripts of the old house. They need the original models, so they do not run from this repo alone.
 - Raise `?v=` in `docs/index.html` and in the scripts' imports when a file changes.
 - Other sites link here through https://ganeshuxcraft.in/mascots/, which forwards to this page.
+
+The pictures on the stamps are drawn from the models: `node tools/stamps.mjs` writes `docs/img/stamp`.

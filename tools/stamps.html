@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf8><!-- the picture on each stamp, two poses: resting, and the one you see when you point at it. node tools/stamps.mjs writes docs/img/stamp -->
+<script type="importmap">{"imports":{"three":"../docs/lib/three.module.min.js","three/addons/":"../docs/lib/"}}</script><body style="margin:0"><script type=module>
+import * as T from 'three'; import {gltf,light,matte,again,mascot} from '../docs/kit.js?v=7'; import {CAST,MORE} from '../docs/cast.js?v=5'; import {dress} from '../docs/faces.js?v=7';
+const W=400,H=500,gl=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),out={};gl.setSize(W,H);
+const REST=['happy','curious','idle','excited','think'],cam=new T.PerspectiveCamera(17.6,W/H,.1,40);cam.position.set(0,1.02,6.4);cam.lookAt(0,.93,0);
+const at={nova:'happy',byte:'curious',flare:'happy',bouncy:'happy',zipp:'happy'};
+async function shot(id,name,clip,t,turn){const s=new T.Scene();light(gl,s);s.background=new T.Color(MORE[id].bg[1]);const g=await again(()=>gltf.loadAsync(`../docs/models/s/${id}.glb`));const f=await dress(g,id,1024);g.scene.traverse(o=>{if(o.isMesh){if(!o.userData.face)[o.material].flat().forEach(matte);o.frustumCulled=false}});const m=new T.AnimationMixer(g.scene),c=g.animations.find(a=>a.name===clip);m.clipAction(c).play();m.update(c.duration*t);f.over={bl:0,br:0};f.tick(1);const r=new T.Group();r.rotation.y=turn;r.add(g.scene);s.add(r);gl.render(s,cam);out[name]=gl.domElement.toDataURL('image/png')}
+let i=0;for(const id in CAST){await shot(id,id,at[id]||REST[i%5],.4,Math.sin(i*1.7)*.2);await shot(id,id+'-2','celebrate',.35,0);i++}
+window.out=JSON.stringify(out);document.body.dataset.ready='1';
+</script>
