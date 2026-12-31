@@ -1,16 +1,18 @@
-// The page under the record player: the shelf, the sample inbox and the nine feelings. Everything works without WebGL, with pictures in place of the live mascots.
+// The page under the record player: the shelf and the sample inbox. Everything works without WebGL, with pictures in place of the live mascots.
 import * as T from 'three';
 import { CAST } from './cast.js?v=5';
 import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=6';
-import { dress, ready } from './faces.js?v=6';
-import { faceOn, open } from './meet.js?v=6';
+import { dress } from './faces.js?v=6';
+import { open } from './meet.js?v=6';
+import { PARTS, player } from './band.js?v=6';
+import { sound } from './voice.js?v=5';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), IDS = Object.keys(CAST);
 
 // ---------- one live mascot in a box, drawn only while it is on screen ----------
 class Spot {
   constructor(box, tall, mid) {
-    Object.assign(this, { box, cv: box.querySelector('canvas:not(#feelStill)'), tall, mid, all: new Map(), on: false, near: false, t: 0 });
+    Object.assign(this, { box, cv: box.querySelector('canvas'), tall, mid, all: new Map(), on: false, near: false, t: 0 });
     new IntersectionObserver(l => { this.on = l.at(-1).isIntersecting; if (this.on) this.go(); }).observe(box);
     const near = new IntersectionObserver(l => { if (!l.at(-1).isIntersecting) return; near.disconnect(); this.near = true; if (this.want) this.show(...this.want); }, { rootMargin: '500px' }); near.observe(box);
     new ResizeObserver(() => { this.size(); this.draw(); }).observe(box); calm.addEventListener('change', () => this.go());
@@ -31,7 +33,7 @@ class Spot {
     if (this.a?.id !== id) this.box.classList.remove('live'); if (!this.init()) return;
     let a; try { a = await this.load(id); } catch (e) { console.warn('Could not load', id, e); return; } if (want !== this.want) return;
     if (this.a !== a) { if (this.a) this.scene.remove(this.a.root); this.scene.add(a.root); this.a = a; }
-    a.root.rotation.y = turn; this.list = clips.slice(); this.hop = this.t; this.next(true); this.box.classList.add('live'); this.go(); this.trim(id);
+    a.root.rotation.y = turn; this.list = clips.slice(); this.next(true); this.box.classList.add('live'); this.go(); this.trim(id);
   }
   next(first) {
     const a = this.a, n = this.list.shift(), c = n && a.clips[n]; if (!c) return; const act = a.mix.clipAction(c), once = this.list.length > 0; if (calm.matches && once) return this.next(first);
@@ -42,53 +44,53 @@ class Spot {
   go() { if (!this.a) return; if (calm.matches) { this.a.root.position.y = 0; this.a.root.scale.setScalar(1); this.draw(); return; } if (this.raf) return; let last = performance.now(); const f = ms => { if (!this.on || document.hidden || calm.matches) { this.raf = 0; return; } this.raf = requestAnimationFrame(f); const dt = Math.min(.05, Math.max(0, (ms - last) / 1000)); last = ms; this.step(dt); this.draw(); }; this.raf = requestAnimationFrame(f); }
   step(dt) {
     this.t += dt; const a = this.a; a.mix.update(dt); if (this.left > 0 && (this.left -= dt) <= 0) this.next();
-    const h = this.t - this.hop, b = Math.sin(this.t * 2.2) * .008; a.root.position.y = this.lift && h < .32 ? Math.sin(h / .32 * Math.PI) * .07 : 0; a.root.scale.set(1 - b * .5, 1 + b, 1 - b * .5);
+    const b = Math.sin(this.t * 2.2) * .008; a.root.position.y = 0; a.root.scale.set(1 - b * .5, 1 + b, 1 - b * .5);
   }
   draw() { if (this.gl && this.a) { this.a.face.tick(this.t); this.gl.render(this.scene, this.cam); this.n = (this.n || 0) + 1; } }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { work.go(); feel.go(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { work.go(); } });
 
 // ---------- all twenty ----------
 const TEAMS = [['The Creators', 'pixi flare minty chroma'], ['The Motion Masters', 'zipp bouncy aqua ember'], ['The Intelligence Squad', 'byte nex orbit tally'], ['The Guardians', 'cloudy shelly wisy lumi'], ['The Wildcards', 'glitch prism chaos nova']];
 const SIZE = {pixi: [200,324], flare: [170,376], minty: [183,301], chroma: [262,326], zipp: [197,251], bouncy: [235,318], aqua: [186,316], ember: [179,311], byte: [209,290], nex: [183,266], orbit: [253,295], tally: [179,311], cloudy: [214,283], shelly: [208,267], wisy: [191,293], lumi: [183,296], glitch: [183,295], prism: [279,290], chaos: [295,320], nova: [221,315]};
 for (const [name, ids] of TEAMS) $('shelf').append(el('div', { className: 'team' }, el('h3', { textContent: name }), ...ids.split(' ').map(id => {
   const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp?v=2.1`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
-  return el('button', { type: 'button', className: 'pal', onclick: () => open(id) }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: CAST[id][1] }));
+  const hear = steps => sound.on && player.solo(id, steps, () => { if (!calm.matches) i.animate([{ transform: 'translateY(0) scale(1.05, .94)' }, { transform: 'translateY(-13px) scale(.98, 1.04)', offset: .45 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); }); let t;
+  const b = el('button', { type: 'button', className: 'pal', onclick: e => { clearTimeout(t); if (e.pointerType === 'touch') { player.wake(); hear(6); } open(id); } }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: PARTS[id][0] }));
+  b.onpointerenter = e => { if (e.pointerType === 'mouse') t = setTimeout(hear, 110); }; b.onfocus = () => { if (b.matches(':focus-visible')) t = setTimeout(hear, 250); };   // a short wait, so a pointer on its way to somewhere else stays silent
+  b.onpointerleave = b.onblur = e => { clearTimeout(t); if (e.pointerType !== 'touch') player.hush(); }; return b;
 })));
+const mouse = matchMedia('(hover: hover)').matches; $('allP').textContent = mouse ? 'Point at anyone to hear their part of the song. Press to meet them.' : 'Tap anyone to hear their part of the song and meet them.';
+// browsers stay silent until the first press on a page: say so where it matters
+const wakeUp = $('hear'), quiet = () => { wakeUp.hidden = !mouse || player.awake || document.body.classList.contains('flat'); }; wakeUp.onclick = () => { player.wake(); if (!player.loud) $('sound').click(); sound.on = true; $('allT').focus({ preventScroll: true }); wakeUp.hidden = true; player.solo('pixi', 12); }; new IntersectionObserver(quiet, { rootMargin: '200px' }).observe($('all')); addEventListener('pointerup', () => setTimeout(quiet, 300)); addEventListener('meet', () => setTimeout(() => player.hush(), 1100));
 const still = () => { $('allP').textContent = 'Five teams of four.'; for (const b of document.querySelectorAll('.pal')) b.disabled = true; };
 if (document.body.classList.contains('flat')) still(); else addEventListener('flat', still);
 
-// ---------- at work in a product ----------
-const PEOPLE = [['Meera', 'Can I change my plan?', '#f3d3c4'], ['Tom', 'The invoice looks wrong', '#cfdcf7'], ['Aisha', 'Thank you, that worked', '#d3ead2'], ['Daniel', 'Is there a dark mode?', '#e4d7f5'], ['Yuki', 'How do I add a teammate?', '#f5e3b8']];
+// ---------- at work in a product: one chat, from an empty inbox to solved ----------
+const ME = 'Can I change my plan?', YOU = 'Yes. Open Settings, then Billing, and pick a new plan.';
 const STATES = {
-  Empty: { who: 'lumi', still: 's_empty', clips: ['curious', 'idle'], turn: .15, t: 'No chats yet', p: 'A new one shows up here as soon as a customer writes.', note: 'Lumi waits with you. The screen says what will happen next.', act: 'Add sample chats' },
-  Loading: { who: 'zipp', still: 's_load', clips: ['move'], turn: .75, t: 'Getting your chats', p: 'This takes a moment on a slow connection.', note: 'Zipp runs while the list loads, so the screen never looks stuck.' },
-  Success: { who: 'nova', still: 's_ok', clips: ['celebrate', 'idle'], turn: 0, t: 'All caught up', p: 'Every chat has an answer.', note: 'Nova celebrates once, then steps back.' },
-  Error: { who: 'shelly', still: 's_err', clips: ['react_tap', 'idle'], turn: -.15, t: 'You are offline', p: 'Your reply is saved. We will send it when you are back.', note: 'Shelly says your work is safe first, then gives one thing to do.', act: 'Try again' }
+  Empty: { who: 'lumi', still: 's_empty', clips: ['curious', 'idle'], turn: .15, t: 'No chats yet', p: 'A new one shows up here as soon as a customer writes.', note: 'Lumi keeps an empty screen friendly and says what happens next.', act: ['Send a test chat', 'Loading'], secs: 4.5 },
+  Loading: { who: 'zipp', still: 's_load', clips: ['move'], turn: .75, t: 'Opening Meera’s chat', p: 'This takes a moment on a slow connection.', note: 'Zipp runs while the chat opens, so the wait never looks stuck.', secs: 3.6 },
+  Error: { who: 'shelly', still: 's_err', clips: ['react_tap', 'idle'], turn: -.15, t: 'You are offline', p: 'Your reply is saved. Send it again when you are back.', note: 'Shelly says the work is safe first, then gives one thing to do.', act: ['Try again', 'Success'], secs: 5.5, chat: [[ME, 0], [YOU, 1, 'Saved, not sent']] },
+  Success: { who: 'nova', still: 's_ok', clips: ['celebrate', 'idle'], turn: 0, t: 'Meera has her answer', p: 'No other chats are waiting.', note: 'Nova celebrates once, then steps back.', chat: [[YOU, 1, 'Sent'], ['That worked, thank you!', 0]] }
 };
-const work = new Spot($('workGl').parentElement, 2.05, .8), NAMES = Object.keys(STATES); let later = 0;
+const work = new Spot($('workGl').parentElement, 2.05, .8), NAMES = Object.keys(STATES); let later = 0, now = 'Empty', playing = false, told = false;
 function state(k) {
-  clearTimeout(later); const s = STATES[k];
-  for (const b of $('tabs').children) { const on = b.id === 'tab' + k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
-  $('panel').setAttribute('aria-labelledby', 'tab' + k); $('workStill').src = `img/still/${s.still}.webp?v=2.1`; $('stT').textContent = s.t; $('stP').textContent = s.p;
-  $('list').replaceChildren(...(k === 'Empty' ? [el('p', { textContent: 'Your chats will be listed here.' })] : PEOPLE.map(([n, t, c]) => { const w = k === 'Loading', i = el('i', { textContent: w ? '' : n[0] }); if (!w) i.style.background = c; return el('div', { className: w ? 'row wait' : 'row' }, i, el('div', {}, el('b', { textContent: w ? '' : n }), el('span', { textContent: w ? '' : t }))); })));
-  $('stAct').replaceChildren(...(s.act ? [el('button', { type: 'button', textContent: s.act, onclick: () => { $('tabLoading').focus({ preventScroll: true }); state('Loading'); later = setTimeout(() => { const f = document.activeElement === $('tabLoading'); state('Success'); if (f) $('tabSuccess').focus({ preventScroll: true }); }, 2600); } })] : k === 'Loading' ? [el('div', { className: 'prog' }, el('i'))] : []));
-  work.show(s.who, s.clips, s.turn);
+  clearTimeout(later); now = k; const s = STATES[k], wait = k === 'Loading';
+  for (const b of $('tabs').children) { const on = b.id === 'tab' + k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; b.style.setProperty('--secs', s.secs + 's'); }
+  $('panel').setAttribute('aria-labelledby', 'tab' + k); $('net').textContent = k === 'Error' ? 'Offline' : 'Sample app'; $('net').classList.toggle('off-line', k === 'Error'); $('note').textContent = s.note; $('workStill').src = `img/still/${s.still}.webp?v=2.1`; $('stT').textContent = s.t; $('stP').textContent = s.p;
+  $('list').replaceChildren(k === 'Empty' ? el('p', { textContent: 'Your chats will be listed here.' }) : el('div', { className: 'row' }, el('i', { textContent: 'M' }), el('div', {}, el('b', { textContent: 'Meera' }), el('span', { textContent: wait ? ME : k === 'Error' ? 'You: ' + YOU : 'That worked, thank you!' })), ...(wait ? [el('em', { textContent: 'New' })] : k === 'Success' ? [el('em', { className: 'done', textContent: 'Solved' })] : [])));
+  $('thread').replaceChildren(...(s.chat || []).map(([t, mine, tail]) => el('p', { className: mine ? 'mine' : '' }, el('b', { className: 'sr', textContent: mine ? 'You: ' : 'Meera: ' }), t, ...(tail ? [el('small', { textContent: tail })] : [])))); $('panel').dataset.k = k;
+  $('stAct').replaceChildren(...(s.act ? [el('button', { type: 'button', textContent: s.act[0], onclick: () => { halt(); aloud(); $('tab' + s.act[1]).focus({ preventScroll: true }); state(s.act[1]); if (s.act[1] === 'Loading') later = setTimeout(() => { const f = document.activeElement === $('tabLoading'); state('Error'); if (f) $('tabError').focus({ preventScroll: true }); }, 2600); } })] : wait ? [el('div', { className: 'prog' }, el('i'))] : []));
+  work.show(s.who, s.clips, s.turn); if (playing) { if (s.secs) later = setTimeout(() => state(NAMES[NAMES.indexOf(k) + 1]), s.secs * 1000); else halt(); }
 }
-for (const k of NAMES) { const b = el('button', { type: 'button', id: 'tab' + k, onclick: () => state(k) }, el('b', { textContent: k }), el('span', { textContent: STATES[k].note })); b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'panel'); $('tabs').append(b); }
-$('tabs').addEventListener('keydown', e => { const i = NAMES.findIndex(k => 'tab' + k === document.activeElement.id), n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: 3 }[e.key]; if (n === undefined) return; e.preventDefault(); const k = NAMES[(n + 4) % 4]; state(k); $('tab' + k).focus(); });
-state('Empty');
-
-// ---------- nine feelings ----------
-const FEEL = [['neutral', 'Calm'], ['happy', 'Happy'], ['excited', 'Excited'], ['curious', 'Curious'], ['surprised', 'Surprised'], ['confused', 'Confused'], ['sad', 'Sad'], ['angry', 'Angry'], ['sleepy', 'Sleepy']];
-const feel = new Spot($('feelBox'), 1.86, .82); feel.lift = true; let friend = 0, mood = 1, seen = false;
-const LOOK = [{}, { hp: 1, sm: 1 }, { wd: .5, op: .6, sm: 1 }, { wd: .3, gx: .7, gy: -.3 }, { wd: 1, oo: .9 }, { wb: .8, sd: .3 }, { sd: 1, fr: .8 }, { an: 1, fr: .7 }, { bl: .6, br: .6, drowsy: .1 }];
-const cell = (e, i) => { if (seen) faceOn(e, IDS[friend], LOOK[i]); };
-function face() {
-  const n = CAST[IDS[friend]][0]; $('feelWho').textContent = n; $('feelP').textContent = `Press a face and ${n} changes with it.`; $('feelGl').setAttribute('aria-label', `${n}, ${FEEL[mood][1].toLowerCase()}`);
-  [...$('faces').children].forEach((b, i) => { b.setAttribute('aria-pressed', i === mood); cell(b.firstChild, i); }); cell($('feelStill'), mood); feel.show(IDS[friend], ['expr_' + FEEL[mood][0]]);
-}
-FEEL.forEach(([, t], i) => $('faces').append(el('button', { type: 'button', onclick: () => { mood = i; face(); } }, el('canvas', { className: 'cell', width: 168, height: 168 }), t)));
-$('prev').onclick = () => { friend = (friend + 19) % 20; face(); }; $('next').onclick = () => { friend = (friend + 1) % 20; face(); };
-face(); ready.then(() => seen && face()); { const o = new IntersectionObserver(l => { if (l.at(-1).isIntersecting) { o.disconnect(); seen = true; face(); } }, { rootMargin: '600px' }); o.observe($('feel')); }
-window.__below = { work, feel };
+// The story plays by itself once, when it comes into view. Any press stops it, and it stays silent for screen readers until somebody asks for a step.
+const aloud = () => $('stLive').setAttribute('aria-live', 'polite'), story = $('story');
+function halt() { clearTimeout(later); playing = false; $('work').classList.remove('telling'); story.textContent = now === 'Success' ? 'Play again' : 'Play the story'; }
+function tell(from) { told = playing = true; $('stLive').setAttribute('aria-live', 'off'); $('work').classList.add('telling'); story.textContent = 'Pause'; state(from); }
+story.onclick = () => playing ? halt() : tell(now === 'Success' ? 'Empty' : now);
+for (const k of NAMES) { const b = el('button', { type: 'button', id: 'tab' + k, onclick: () => { aloud(); state(k); halt(); } }, el('b', { textContent: k }), el('span', { textContent: STATES[k].note })); b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'panel'); $('tabs').append(b); }
+$('tabs').addEventListener('keydown', e => { const i = NAMES.findIndex(k => 'tab' + k === document.activeElement.id), n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: 3 }[e.key]; if (n === undefined) return; e.preventDefault(); const k = NAMES[(n + 4) % 4]; aloud(); state(k); halt(); $('tab' + k).focus(); });
+state('Empty'); halt();
+new IntersectionObserver(l => { const on = l.at(-1).isIntersecting; if (on && !told && !calm.matches) tell('Empty'); else if (!on && playing) halt(); }, { threshold: .55 }).observe($('panel')); addEventListener('meet', () => playing && halt());
+window.__below = { work };

@@ -17,7 +17,7 @@ button, a { font: inherit; color: inherit } button { border: 0; background: none
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab } #gl.hit { cursor: pointer } #gl.held { cursor: grabbing }
 header { position: absolute; z-index: 3; left: var(--side); right: var(--side); top: max(18px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; pointer-events: none } header > * { pointer-events: auto }
 .brand { font-weight: 700; font-size: 21px; letter-spacing: -.02em; padding: 10px 0 }
-header nav { display: flex; gap: 4px } header nav > * { font-weight: 600; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 12px } header nav > *:hover { background: #ffffff59 }
+header nav { display: flex; gap: 2px; padding: 0 4px; border-radius: 15px; background: #ffffff8c } header nav > * { font-weight: 600; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 12px } header nav > *:hover { background: #ffffff59 }
 .go { background: var(--ink); color: #fff; font-weight: 600; font-size: 17px; min-height: 50px; padding: 0 24px; border-radius: 14px; transition: background .2s, transform .2s var(--ease) } .go:hover { background: #22396f } .go:active { transform: scale(.97) }
 .hello { position: absolute; z-index: 2; left: var(--side); bottom: calc(var(--low) + 8px); width: min(430px, calc(100vw - 48px)); transition: opacity .35s, transform .5s var(--ease), visibility 0s } .hello > * { pointer-events: auto } .hello { pointer-events: none }
 h1 { font-weight: 700; font-size: clamp(46px, 5vw, 76px); line-height: .98; letter-spacing: -.04em; text-wrap: balance } .hello p { margin: 16px 0 22px; font-size: 20px; max-width: 21em } .hello .wait { font-size: 15px; margin: 12px 0 0; min-height: 22px }
@@ -31,6 +31,10 @@ h1 { font-weight: 700; font-size: clamp(46px, 5vw, 76px); line-height: .98; lett
 .intro .tunes { opacity: 0; visibility: hidden } .intro .desk { opacity: 0; transform: translateY(24px); visibility: hidden; transition: opacity .3s, transform .3s, visibility 0s .3s } body:not(.intro) .hello { opacity: 0; transform: translateX(-24px); visibility: hidden; transition: opacity .3s, transform .35s, visibility 0s .35s }
 .tag { position: absolute; z-index: 2; left: 0; top: 0; pointer-events: none; background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; line-height: 1.25; padding: 8px 13px; border-radius: 12px; white-space: nowrap; opacity: 0; transition: opacity .18s } .tag.on { opacity: 1 } .tag span { font-weight: 500; color: #cfdcff; margin-left: 7px }
 .off { position: fixed; z-index: 5; inset: auto 24px 24px; background: #fff; padding: 18px; border-radius: 14px } .off a { text-decoration: underline }
+/* the first moment as a picture, in the same place as the live one (song.js, aim) */
+.pic { position: absolute; inset: 0; overflow: hidden; container-type: size; pointer-events: none; transition: opacity .45s; --u: min(100cqh / 10.6, 100cqw / 11); --x: 50cqw; --y: 50cqh } .pic img { position: absolute; display: block; height: auto; left: calc(var(--x) - 4.759 * var(--u)); top: calc(var(--y) - 4.733 * var(--u)); width: calc(9.693 * var(--u)) }
+@media (min-width: 901px) and (min-aspect-ratio: 115/100) { .pic { --u: min(100cqh / 10.6, 74cqw / 11); --x: 63.5cqw } } @media (max-aspect-ratio: 8/10) { .pic { --u: min(56cqh / 10.6, 100cqw / 9.6); --y: 33cqh } .pic img { left: calc(var(--x) - 4.743 * var(--u)); top: calc(var(--y) - 4.811 * var(--u)); width: calc(9.543 * var(--u)) } }
+#gl { opacity: 0 } .there #gl { opacity: 1 } .there .pic { opacity: 0 } .flat .pic { display: none }
 .flat #gl { display: none } .flat .air { background: url(img/song.webp?v=2.1) 60% 42% / min(1300px, 130vw) auto no-repeat }
 @media (max-width: 1240px) { .desk { flex-wrap: wrap; gap: 12px } .cast { order: -1; flex: 1 0 100%; justify-content: flex-start; margin: 0 calc(var(--side) * -1); padding-inline: var(--side) } .desk .go { flex: 0 1 auto } }
 @media (max-width: 1240px) and (min-width: 980px) { .cast { justify-content: center } }
@@ -52,3 +56,8 @@ header nav .worlds { gap: 6px; text-transform: none } @media (max-width: 700px) 
 @media (max-width: 700px) { #sound { min-width: 44px } #sound svg { display: block } #sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } #down { gap: 4px } }
 @media (max-height: 520px) and (max-width: 1000px) { .tunes { top: 14px; left: 46% } .brand { font-size: 17px } .brand img { width: 30px; height: 30px } header nav { gap: 0 } header nav > * { font-size: 15px; padding: 10px 7px; white-space: nowrap } header nav .worlds { justify-content: center; min-width: 44px; padding: 5px } header nav .worlds span, #sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } #sound { min-width: 44px } #sound svg { display: block } }
 @media (max-height: 520px) and (max-width: 760px) { .brand img { display: none } .tunes span { padding: 0 7px; font-size: 13px } #link { display: none } }
+
+@media (max-width: 700px) { header nav { background: none; padding: 0 } }
+@media (min-width: 701px) and (max-width: 1180px) and (min-height: 521px) { .tunes { top: calc(max(18px, env(safe-area-inset-top)) + 66px) } }
+@media (min-width: 1181px) and (max-width: 1450px) and (min-height: 521px) { .tunes { left: calc(var(--side) + 214px); transform: none } }
+@media (max-width: 380px) { body:not(.intro) .brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } body:not(.intro) header { justify-content: flex-end } }

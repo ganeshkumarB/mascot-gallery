@@ -77,7 +77,8 @@ export function create(ctx, target) {
   return { out, gains, step: play, set(id, on, now = ctx.currentTime) { const g = gains[id].gain; g.cancelScheduledValues(now); g.setTargetAtTime(on ? PARTS[id][2] : 0, now, on ? .012 : .06); } };
 }
 // ---------- the live player ----------
-let ctx, band, timer, next = 0, i = 0, loud = true, tune = 'street'; const on = new Set(), heard = [], full = .8;
+const FIRST = { tally: 3, shelly: 2, glitch: 5, aqua: 4, pixi: 2, flare: 66 };   // the step of Street Party where a friend is first heard
+let one, alone = 0, ctx, band, timer, next = 0, i = 0, loud = true, tune = 'street'; const on = new Set(), heard = [], full = .8;
 export const player = {
   on, heard, get playing() { return !!timer; }, get beat() { const s = SONGS[tune]; return ctx && timer ? (i + (ctx.currentTime - next) / step(s)) / s.spb : 0; }, get now() { return ctx ? ctx.currentTime : 0; },
   warm() { if (ctx) return true; const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; ctx = new C({ latencyHint: 'interactive' }); band = create(ctx, ctx.destination); band.out.gain.value = loud ? full : 0; on.forEach(id => band.set(id, true)); return true; },   // opening the sound takes the browser about a fifth of a second, so it happens while the page loads. It stays silent until Play
@@ -85,6 +86,14 @@ export const player = {
   start() { if (timer || !this.wake()) return; i = 0; next = ctx.currentTime + .08; band.out.gain.cancelScheduledValues(0); band.out.gain.setTargetAtTime(loud ? full : 0, ctx.currentTime, .02); const run = () => { if (next < ctx.currentTime - .3) next = ctx.currentTime + .05; while (next < ctx.currentTime + .14) { const s = SONGS[tune]; band.step(s, i, next, on, (id, t) => heard.push([t, id])); i = (i + 1) % LONG(s); next += step(s); } }; timer = setInterval(run, 30); run(); },
   stop() { clearInterval(timer); timer = 0; heard.length = 0; if (band) band.out.gain.setTargetAtTime(0, ctx.currentTime, .05); },
   add(id) { on.add(id); band?.set(id, true); }, drop(id) { on.delete(id); band?.set(id, false); },
+  // one friend on its own for about a bar, from its first note. steps = how long; hit = called on every note. The song itself must be still
+  get awake() { return ctx?.state === 'running'; },
+  solo(id, steps = 12, hit = () => {}) {
+    this.hush(); if (!loud || timer || !this.warm()) return false; if (ctx.state !== 'running') { ctx.resume(); if (!navigator.userActivation?.hasBeenActive) return false; }
+    one ||= create(ctx, ctx.destination); const s = SONGS.street, me = [id]; let k = FIRST[id] || 0, at = ctx.currentTime + .05; const end = k + steps; one.set(id, true); one.out.gain.cancelScheduledValues(0); one.out.gain.setTargetAtTime(full, ctx.currentTime, .005);
+    const go = () => { while (k < end && at < ctx.currentTime + .14) { one.step(s, k++, at, me, (_, t) => setTimeout(hit, Math.max(0, (t - ctx.currentTime) * 1000))); at += step(s); } if (k >= end && ctx.currentTime > at + .3) this.hush(); }; alone = setInterval(go, 30); go(); return true;
+  },
+  hush() { if (!alone) return; clearInterval(alone); alone = 0; one.out.gain.cancelScheduledValues(0); one.out.gain.setTargetAtTime(0, ctx.currentTime, .06); for (const id in PARTS) one.set(id, false); },
   get tune() { return tune; }, set tune(k) { if (!SONGS[k] || k === tune) return; tune = k; i = 0; if (timer) next = Math.max(next, ctx.currentTime + .1); },   // friends stay on, the new song starts at its first bar
   get loud() { return loud; }, set loud(v) { loud = v; if (band && timer) band.out.gain.setTargetAtTime(v ? full : 0, ctx.currentTime, .03); }
 };
