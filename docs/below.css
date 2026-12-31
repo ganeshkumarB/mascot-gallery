@@ -9,7 +9,7 @@
 .spot #workGl{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .spot.live #workGl{opacity:1}.live>:not(canvas){visibility:hidden}
 
-#all{background:#c8472f;color:#fff}#all .head p{color:#fff}#all .head{position:relative}#hear{color:var(--ink)}
+#all{background:#c8472f;color:#fff;overflow-x:clip}#all .head p{color:#fff}#all .head{position:relative}#hear{color:var(--ink)}
 #below #all{padding-block:clamp(52px,5vw,72px)}
 @media (min-width:1101px){#all #hear{position:absolute;right:0;bottom:0;margin:0}}
 #all :focus-visible{outline-color:#fff}
