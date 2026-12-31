@@ -5,7 +5,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
 export const SMALL = Math.min(screen.width, screen.height) < 600;   // phones get smaller pictures
-const V = '?v=2.1';   // the edition of the mascots. Raise it when the files change, so nobody keeps old copies
+const V = '?v=2.5';   // the edition of the mascots. Raise it when the files change, so nobody keeps old copies
 export const mascot = id => `models/s/${id}.glb${V}`;   // everyone starts with the small pictures, computers get the sharp ones when a mascot is close (sharpen)
 export const crowd = id => `models/m/${id}.glb${V}`;   // the same with a quarter of the shapes, for when all twenty stand together (tools/lighter.mjs)
 export const again = f => f().catch(() => new Promise(r => setTimeout(r, 400)).then(f));
@@ -34,6 +34,13 @@ export async function sharpen(g, id) {   // g = the loaded file. Shapes and colo
   await Promise.all([...found].map(([t, i]) => swap(t, `models/t/${id}-${i}.webp${V}`))).catch(() => { g.sharp = false; });
 }
 export const matte = m => { if (/_fx|_glow/.test(m.name)) return; const eye = /eye/i.test(m.name); m.roughness = eye ? .3 : 1; m.roughnessMap = null; m.metalness = 0; if (m.isMeshPhysicalMaterial) { m.clearcoat = eye ? .35 : 0; m.sheen = 0; m.specularIntensity = eye ? .8 : .25; } m.needsUpdate = true; };
+// Since edition 2.5 one hand holds something (Wisy the left, the others the right). Raised as high as an empty hand it would go into the head, so past shoulder height that arm turns only a part of the way.
+// b = the upper arm, root = the group the mascot stands in, side = 1 or -1 (which side of the root the arm is on), v = how far to raise it, in radians
+const dq = new T.Quaternion(), dv = new T.Vector3();
+export function raise(id, k, b, root, side, v) {
+  if (k !== (id === 'wisy' ? 'L' : 'R') || v <= 0) return v;
+  dv.set(0, 1, 0).applyQuaternion(b.getWorldQuaternion(dq)).applyQuaternion(root.getWorldQuaternion(dq).invert()); const now = Math.atan2(dv.y, dv.x * side), free = Math.max(0, -.1 - now); return v <= free ? v : free + (v - free) * .28;
+}
 export function light(gl, scene, blur = .05) {
   gl.toneMapping = T.NeutralToneMapping; const pm = new T.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), blur).texture; scene.environmentIntensity = .5;
   const key = new T.DirectionalLight('#ffeedd', 2.0); key.position.set(-6, 9, 11); scene.add(key, new T.HemisphereLight('#ffffff', '#ffe6cf', 1.1));

@@ -1,9 +1,9 @@
 // The page under the record player: the shelf and the sample inbox. Everything works without WebGL, with pictures in place of the live mascots.
 import * as T from 'three';
 import { CAST } from './cast.js?v=5';
-import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=6';
-import { dress } from './faces.js?v=6';
-import { open } from './meet.js?v=6';
+import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=7';
+import { dress } from './faces.js?v=7';
+import { open } from './meet.js?v=7';
 import { PARTS, player } from './band.js?v=6';
 import { sound } from './voice.js?v=5';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
@@ -52,9 +52,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { wo
 
 // ---------- all twenty ----------
 const TEAMS = [['The Creators', 'pixi flare minty chroma'], ['The Motion Masters', 'zipp bouncy aqua ember'], ['The Intelligence Squad', 'byte nex orbit tally'], ['The Guardians', 'cloudy shelly wisy lumi'], ['The Wildcards', 'glitch prism chaos nova']];
-const SIZE = {pixi: [200,324], flare: [170,376], minty: [183,301], chroma: [262,326], zipp: [197,251], bouncy: [235,318], aqua: [186,316], ember: [179,311], byte: [209,290], nex: [183,266], orbit: [253,295], tally: [179,311], cloudy: [214,283], shelly: [208,267], wisy: [191,293], lumi: [183,296], glitch: [183,295], prism: [279,290], chaos: [295,320], nova: [221,315]};
+const SIZE = {pixi: [232,324], flare: [216,376], minty: [223,301], chroma: [262,326], zipp: [235,251], bouncy: [235,318], aqua: [240,316], ember: [203,311], byte: [230,290], nex: [201,266], orbit: [280,295], tally: [196,311], cloudy: [218,283], shelly: [208,267], wisy: [191,293], lumi: [204,296], glitch: [199,295], prism: [279,290], chaos: [296,321], nova: [254,315]};
 for (const [name, ids] of TEAMS) $('shelf').append(el('div', { className: 'team' }, el('h3', { textContent: name }), ...ids.split(' ').map(id => {
-  const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp?v=2.1`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
+  const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp?v=2.5`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
   const hear = steps => sound.on && player.solo(id, steps, () => { if (!calm.matches) i.animate([{ transform: 'translateY(0) scale(1.05, .94)' }, { transform: 'translateY(-13px) scale(.98, 1.04)', offset: .45 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); }); let t;
   const b = el('button', { type: 'button', className: 'pal', onclick: e => { clearTimeout(t); if (e.pointerType === 'touch') { player.wake(); hear(6); } open(id); } }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: PARTS[id][0] }));
   b.onpointerenter = e => { if (e.pointerType === 'mouse') t = setTimeout(hear, 110); }; b.onfocus = () => { if (b.matches(':focus-visible')) t = setTimeout(hear, 250); };   // a short wait, so a pointer on its way to somewhere else stays silent
@@ -78,7 +78,7 @@ const work = new Spot($('workGl').parentElement, 2.05, .8), NAMES = Object.keys(
 function state(k) {
   clearTimeout(later); now = k; const s = STATES[k], wait = k === 'Loading';
   for (const b of $('tabs').children) { const on = b.id === 'tab' + k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; b.style.setProperty('--secs', s.secs + 's'); }
-  $('panel').setAttribute('aria-labelledby', 'tab' + k); $('net').textContent = k === 'Error' ? 'Offline' : 'Sample app'; $('net').classList.toggle('off-line', k === 'Error'); $('note').textContent = s.note; $('workStill').src = `img/still/${s.still}.webp?v=2.1`; $('stT').textContent = s.t; $('stP').textContent = s.p;
+  $('panel').setAttribute('aria-labelledby', 'tab' + k); $('net').textContent = k === 'Error' ? 'Offline' : 'Sample app'; $('net').classList.toggle('off-line', k === 'Error'); $('note').textContent = s.note; $('workStill').src = `img/still/${s.still}.webp?v=2.5`; $('stT').textContent = s.t; $('stP').textContent = s.p;
   $('list').replaceChildren(k === 'Empty' ? el('p', { textContent: 'Your chats will be listed here.' }) : el('div', { className: 'row' }, el('i', { textContent: 'M' }), el('div', {}, el('b', { textContent: 'Meera' }), el('span', { textContent: wait ? ME : k === 'Error' ? 'You: ' + YOU : 'That worked, thank you!' })), ...(wait ? [el('em', { textContent: 'New' })] : k === 'Success' ? [el('em', { className: 'done', textContent: 'Solved' })] : [])));
   $('thread').replaceChildren(...(s.chat || []).map(([t, mine, tail]) => el('p', { className: mine ? 'mine' : '' }, el('b', { className: 'sr', textContent: mine ? 'You: ' : 'Meera: ' }), t, ...(tail ? [el('small', { textContent: tail })] : [])))); $('panel').dataset.k = k;
   $('stAct').replaceChildren(...(s.act ? [el('button', { type: 'button', textContent: s.act[0], onclick: () => { halt(); aloud(); $('tab' + s.act[1]).focus({ preventScroll: true }); state(s.act[1]); if (s.act[1] === 'Loading') later = setTimeout(() => { const f = document.activeElement === $('tabLoading'); state('Error'); if (f) $('tabError').focus({ preventScroll: true }); }, 2600); } })] : wait ? [el('div', { className: 'prog' }, el('i'))] : []));

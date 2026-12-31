@@ -1,5 +1,5 @@
 // The files people download (docs/get/<id>.glb): the full mascots with nothing packed, so Blender and other 3D programs open them. Shapes, bones, clips and pictures stay as they are.
-// Run: node tools/open.mjs <folder with node_modules/@gltf-transform and meshoptimizer> <folder with <id>_web_v2.1.glb> [ids]
+// Run: node tools/open.mjs <folder with node_modules/@gltf-transform and meshoptimizer> <folder with <id>_web_v2.5.glb> [ids]
 import { createRequire } from 'module'; import { pathToFileURL } from 'url'; import fs from 'fs'; import path from 'path';
 const [, , lib, from, only] = process.argv, req = createRequire(path.resolve(lib, 'x.js')), get = n => import(pathToFileURL(req.resolve(n))).then(m => m.NodeIO || m.ALL_EXTENSIONS || m.dequantize || m.MeshoptDecoder ? m : m.default);
 const { NodeIO } = await get('@gltf-transform/core'), { ALL_EXTENSIONS } = await get('@gltf-transform/extensions'), F = await get('@gltf-transform/functions'), M = await get('meshoptimizer'); await M.MeshoptDecoder.ready;

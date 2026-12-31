@@ -1,8 +1,8 @@
 // One mascot on its own: it says hi in its own voice, shows every feeling, does things, answers touch and typed words, and can have a friend over.
 import * as T from 'three';
 import { CAST, MORE } from './cast.js?v=5';
-import { again, gltf, light, mascot, matte, points, settle, sharpen, SMALL } from './kit.js?v=6';
-import { dress, paint, ready, REST } from './faces.js?v=6';
+import { again, gltf, light, mascot, matte, points, raise, settle, sharpen, SMALL } from './kit.js?v=7';
+import { dress, paint, ready, REST } from './faces.js?v=7';
 import { say, quiet, play, call, tune, beat, sound, chime } from './voice.js?v=5';
 import { read } from './words.js?v=5';
 const IDS = Object.keys(CAST), calm = matchMedia('(prefers-reduced-motion: reduce)'), TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), any = l => l[Math.floor(Math.random() * l.length)];
@@ -64,6 +64,7 @@ class Star {
   begin() { const me = ++this.job; this.prop?.(); this.prop = null; this.move = null; this.look = null; if (this.asleep) this.rest(); this.still = 0; return () => me === this.job; }
   go(n, d) { this.move = { f: MOVE[n], t: 0, d }; }
   step(dt, t) {
+    for (const [b, q] of this.kept || []) b.quaternion.copy(q); this.kept = [];   // a clip that holds still never writes the arms again, so last frame's turn is taken back here
     if (!calm.matches) this.mix.update(dt); const s = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sy: 1, all: 1, l: 0, r: 0 }, m = this.move; if (m) { m.t += dt; if (m.t >= m.d) this.move = null; else if (!calm.matches) m.f(s, m.t / m.d, m.t); }
     const L = this.lift; if (L.on) { s.rz += Math.sin(t * 9) * .08 - cl((L.gx - L.x) * 1.4, -.5, .5); L.x = mix(L.x, L.gx, 1 - Math.exp(-14 * dt)); L.y = mix(L.y, L.gy, 1 - Math.exp(-14 * dt)); } else if (L.y > 0 || L.vy > 0) { L.vy -= 9.5 * dt; L.y += L.vy * dt; if (L.y <= 0) { L.y = 0; if (L.vy < -1.2) { play('land', this.id); this.squash = 1; L.vy *= -.32; puff(this, 'puff', 6); } else L.vy = 0; } }
     if (!L.on && L.y <= 0) L.x *= Math.exp(-6 * dt); if (this.squash > 0) { s.sy *= 1 - sin(this.squash * Math.PI) * .22; this.squash = Math.max(0, this.squash - dt * 4.5); }
@@ -74,7 +75,7 @@ class Star {
     this.arms(s.l, s.r); const up = Math.max(0, s.y + L.y); this.shade.scale.setScalar(s.all * (1 - cl(up * .5, 0, .6))); this.shade.material.opacity = .2 * (1 - cl(up, 0, .75)) * (s.y < -.2 ? 0 : 1);
     const o = { ...(this.over || {}) }; if (this.talking) { const q = .5 + .5 * sin(t * 17) * sin(t * 6.3 + 1); o.op = calm.matches ? .4 : q * .85; o.oo = calm.matches ? 0 : (1 - q) * .35; } if (this.mouth) Object.assign(o, this.mouth); this.face.over = o; const g = this.look || (this.asleep ? { x: 0, y: 0 } : gaze(this)); this.face.look.x = g.x; this.face.look.y = g.y; this.face.tick(t);
   }
-  arms(l, r) { for (const [k, v] of [['L', l], ['R', r]]) { const b = this.bones[`arm_${k}_01`]; if (!b || Math.abs(v) < .01) continue; this.turn.updateWorldMatrix(true, false); b.updateWorldMatrix(true, false); const q = new T.Quaternion(), p = new T.Quaternion(), w = new T.Vector3(), c = new T.Vector3(); this.turn.getWorldQuaternion(q); b.getWorldPosition(w); this.turn.worldToLocal(c.copy(w)); b.parent.getWorldQuaternion(p); const ax = new T.Vector3(0, 0, 1).applyQuaternion(q).applyQuaternion(p.clone().invert()); b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax, Math.sign(c.x) * v)); } }
+  arms(l, r) { for (const [k, v] of [['L', l], ['R', r]]) { const b = this.bones[`arm_${k}_01`]; if (!b || Math.abs(v) < .01) continue; this.turn.updateWorldMatrix(true, false); b.updateWorldMatrix(true, false); const q = new T.Quaternion(), p = new T.Quaternion(), w = new T.Vector3(), c = new T.Vector3(); this.turn.getWorldQuaternion(q); b.getWorldPosition(w); this.turn.worldToLocal(c.copy(w)); b.parent.getWorldQuaternion(p); const ax = new T.Vector3(0, 0, 1).applyQuaternion(q).applyQuaternion(p.clone().invert()); this.kept.push([b, b.quaternion.clone()]); b.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(ax, Math.sign(c.x) * raise(this.id, k, b, this.turn, Math.sign(c.x), v))); } }
   at(y = 1.2, x = 0) { const v = new T.Vector3(x, y, .1); this.turn.localToWorld(v); return px(v); }
 }
 const px = v => { v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };

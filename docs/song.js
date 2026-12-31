@@ -1,7 +1,7 @@
 // The gramophone island, live. The island is baked in Blender (tools/song), the twenty mascots and the record are live, the sound is in band.js.
 import * as T from 'three';
-import { crowd, gltf, matte, again, light, photo, points, settle, SMALL } from './kit.js?v=6';
-import { dress } from './faces.js?v=6';
+import { crowd, gltf, matte, again, light, photo, points, settle, SMALL } from './kit.js?v=7';
+import { dress } from './faces.js?v=7';
 import { CAST } from './cast.js?v=5';
 import { PARTS, SONGS, player } from './band.js?v=6';
 const $ = id => document.getElementById(id), TAU = Math.PI * 2, calm = matchMedia('(prefers-reduced-motion: reduce)'), V = (x, y, z) => new T.Vector3(x, z, -y), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, k, dt) => mix(a, b, 1 - Math.exp(-k * dt)), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = t => t * t * (3 - 2 * t);
@@ -46,9 +46,11 @@ class Actor {
   rise(up) { if (up === !!this.up) return; this.up = up; if (up) { this.sa = this.ta; this.sr = this.tr; } this.hop(); }
   place(o) { if (this.up) { const a = this.sa + spin; return o.copy(V(DISC[0] + this.sr * Math.cos(a), DISC[1] + this.sr * Math.sin(a), DISC[2])); } return o.copy(this.at); }
   hello(wait = 0) { this.wv = -wait; }
-  arm(t) { const b = this.arm_r ??= this.body.getObjectByName('arm_R_01') || 0; if (!b) return; const q = cl(t * 4) * cl((1.9 - t) * 4); this.body.updateWorldMatrix(true, false); b.updateWorldMatrix(true, false); this.body.getWorldQuaternion(q1); b.getWorldPosition(v1); this.body.worldToLocal(v1); b.parent.getWorldQuaternion(q2); v2.set(0, 0, 1).applyQuaternion(q1).applyQuaternion(q2.invert()); b.quaternion.premultiply(q3.setFromAxisAngle(v2, Math.sign(v1.x) * q * (2 + Math.sin(t * 11) * .4))); }
+  // waves with the hand that holds nothing
+  arm(t) { const b = this.arm_f ??= this.body.getObjectByName(this.id === 'wisy' ? 'arm_R_01' : 'arm_L_01') || 0; if (!b) return; const q = cl(t * 4) * cl((1.9 - t) * 4); this.body.updateWorldMatrix(true, false); b.updateWorldMatrix(true, false); this.body.getWorldQuaternion(q1); b.getWorldPosition(v1); this.body.worldToLocal(v1); b.parent.getWorldQuaternion(q2); v2.set(0, 0, 1).applyQuaternion(q1).applyQuaternion(q2.invert()); this.kept = b.quaternion.clone(); b.quaternion.premultiply(q3.setFromAxisAngle(v2, Math.sign(v1.x) * q * (1.75 + Math.sin(t * 11) * .4))); }
   get goal() { return this.up ? this.big : this.on ? .9 : document.body.classList.contains('intro') && START.includes(this.id) ? .98 : .66; }
   tick(dt, t, beat) {
+    if (this.kept) { this.arm_f.quaternion.copy(this.kept); this.kept = null; }   // take last frame's wave back, a clip that holds still would not
     this.mixer.update(calm.matches ? 0 : dt * (this.on && !player.playing ? .35 : 1)); if (this.wv < 1.9) { this.wv += dt; if (this.wv > 0 && !this.on && !calm.matches) this.arm(this.wv); } this.face?.tick(t);
     if (this.up) { const g = calm.matches ? 1 : 1 - Math.exp(-5 * dt), d = ((this.ta - this.sa + Math.PI) % TAU + TAU) % TAU - Math.PI; this.sa += d * g; this.sr = mix(this.sr, this.tr, g); } this.size = calm.matches ? this.goal : ease(this.size, this.goal, 6, dt); this.seen = calm.matches ? 1 : ease(this.seen, 1, 7, dt); this.hit = Math.max(0, this.hit - dt * 3.6);
     this.place(tmp); let k = 1; if (this.t !== undefined && this.t < 1 && this.from) { this.t = calm.matches ? 1 : Math.min(1, Math.max(0, this.t) + dt / .62); k = smooth(this.t); }
