@@ -1,9 +1,9 @@
 // The page under the record player: the shelf, the sample inbox and the nine feelings. Everything works without WebGL, with pictures in place of the live mascots.
 import * as T from 'three';
 import { CAST } from './cast.js?v=5';
-import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=5';
-import { dress, ready } from './faces.js?v=5';
-import { faceOn, open } from './meet.js?v=5';
+import { again, gltf, light, mascot, matte, points, settle, sharpen } from './kit.js?v=6';
+import { dress, ready } from './faces.js?v=6';
+import { faceOn, open } from './meet.js?v=6';
 const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), IDS = Object.keys(CAST);
 
@@ -50,9 +50,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { wo
 
 // ---------- all twenty ----------
 const TEAMS = [['The Creators', 'pixi flare minty chroma'], ['The Motion Masters', 'zipp bouncy aqua ember'], ['The Intelligence Squad', 'byte nex orbit tally'], ['The Guardians', 'cloudy shelly wisy lumi'], ['The Wildcards', 'glitch prism chaos nova']];
-const SIZE = {pixi: [200,325], flare: [171,349], minty: [183,295], chroma: [262,326], zipp: [202,262], bouncy: [235,318], aqua: [185,316], ember: [179,288], byte: [209,290], nex: [183,264], orbit: [238,288], tally: [179,310], cloudy: [214,283], shelly: [208,267], wisy: [184,284], lumi: [183,296], glitch: [191,286], prism: [279,290], chaos: [296,321], nova: [225,318]};
+const SIZE = {pixi: [200,324], flare: [170,376], minty: [183,301], chroma: [262,326], zipp: [197,251], bouncy: [235,318], aqua: [186,316], ember: [179,311], byte: [209,290], nex: [183,266], orbit: [253,295], tally: [179,311], cloudy: [214,283], shelly: [208,267], wisy: [191,293], lumi: [183,296], glitch: [183,295], prism: [279,290], chaos: [295,320], nova: [221,315]};
 for (const [name, ids] of TEAMS) $('shelf').append(el('div', { className: 'team' }, el('h3', { textContent: name }), ...ids.split(' ').map(id => {
-  const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
+  const [w, h] = SIZE[id], i = el('img', { src: `img/still/${id}.webp?v=2.1`, alt: '', width: Math.round(w / 2), height: Math.round(h / 2), loading: 'lazy' }); i.style.setProperty('--w', w * .72);
   return el('button', { type: 'button', className: 'pal', onclick: () => open(id) }, i, el('b', { textContent: CAST[id][0] }), ' ', el('span', { textContent: CAST[id][1] }));
 })));
 const still = () => { $('allP').textContent = 'Five teams of four.'; for (const b of document.querySelectorAll('.pal')) b.disabled = true; };
@@ -70,7 +70,7 @@ const work = new Spot($('workGl').parentElement, 2.05, .8), NAMES = Object.keys(
 function state(k) {
   clearTimeout(later); const s = STATES[k];
   for (const b of $('tabs').children) { const on = b.id === 'tab' + k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
-  $('panel').setAttribute('aria-labelledby', 'tab' + k); $('workStill').src = `img/still/${s.still}.webp`; $('stT').textContent = s.t; $('stP').textContent = s.p;
+  $('panel').setAttribute('aria-labelledby', 'tab' + k); $('workStill').src = `img/still/${s.still}.webp?v=2.1`; $('stT').textContent = s.t; $('stP').textContent = s.p;
   $('list').replaceChildren(...(k === 'Empty' ? [el('p', { textContent: 'Your chats will be listed here.' })] : PEOPLE.map(([n, t, c]) => { const w = k === 'Loading', i = el('i', { textContent: w ? '' : n[0] }); if (!w) i.style.background = c; return el('div', { className: w ? 'row wait' : 'row' }, i, el('div', {}, el('b', { textContent: w ? '' : n }), el('span', { textContent: w ? '' : t }))); })));
   $('stAct').replaceChildren(...(s.act ? [el('button', { type: 'button', textContent: s.act, onclick: () => { $('tabLoading').focus({ preventScroll: true }); state('Loading'); later = setTimeout(() => { const f = document.activeElement === $('tabLoading'); state('Success'); if (f) $('tabSuccess').focus({ preventScroll: true }); }, 2600); } })] : k === 'Loading' ? [el('div', { className: 'prog' }, el('i'))] : []));
   work.show(s.who, s.clips, s.turn);

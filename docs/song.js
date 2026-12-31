@@ -1,7 +1,7 @@
 // The gramophone island, live. The island is baked in Blender (tools/song), the twenty mascots and the record are live, the sound is in band.js.
 import * as T from 'three';
-import { crowd, gltf, matte, again, light, photo, points, settle, SMALL } from './kit.js?v=5';
-import { dress } from './faces.js?v=5';
+import { crowd, gltf, matte, again, light, photo, points, settle, SMALL } from './kit.js?v=6';
+import { dress } from './faces.js?v=6';
 import { CAST } from './cast.js?v=5';
 import { PARTS, SONGS, player } from './band.js?v=5';
 const $ = id => document.getElementById(id), TAU = Math.PI * 2, calm = matchMedia('(prefers-reduced-motion: reduce)'), V = (x, y, z) => new T.Vector3(x, z, -y), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, k, dt) => mix(a, b, 1 - Math.exp(-k * dt)), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = t => t * t * (3 - 2 * t);

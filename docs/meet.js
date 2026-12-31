@@ -1,8 +1,8 @@
 // One mascot on its own: it says hi in its own voice, shows every feeling, does things, answers touch and typed words, and can have a friend over.
 import * as T from 'three';
 import { CAST, MORE } from './cast.js?v=5';
-import { again, gltf, light, mascot, matte, points, settle, sharpen, SMALL } from './kit.js?v=5';
-import { dress, paint, ready, REST } from './faces.js?v=5';
+import { again, gltf, light, mascot, matte, points, settle, sharpen, SMALL } from './kit.js?v=6';
+import { dress, paint, ready, REST } from './faces.js?v=6';
 import { say, quiet, play, call, tune, beat, sound, chime } from './voice.js?v=5';
 import { read } from './words.js?v=5';
 const IDS = Object.keys(CAST), calm = matchMedia('(prefers-reduced-motion: reduce)'), TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, sin = Math.sin, rnd = (a, b) => a + Math.random() * (b - a), any = l => l[Math.floor(Math.random() * l.length)];
@@ -29,7 +29,7 @@ const DUO = { chat: 'Chat', five: 'High five', hug: 'Hug', duet: 'Dance together
 const ico = d => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const D = el('dialog', { id: 'meet' }); D.setAttribute('aria-labelledby', 'mName');
 D.innerHTML = `<div class="m-stage" id="mStage"><canvas id="mGl" aria-hidden="true"></canvas><canvas id="mAir" aria-hidden="true"></canvas>
-<div class="m-top"><div><h2 id="mName" tabindex="-1"></h2></div><div class="m-tools"><button type="button" id="mSound"></button><button type="button" id="mClose" aria-label="Close">${ico('M5 5l10 10M15 5 5 15')}</button></div></div>
+<div class="m-top"><div><h2 id="mName" tabindex="-1"></h2></div><div class="m-tools"><button type="button" id="mGet" aria-expanded="false" aria-controls="mFiles">${ico('M10 3v10M5.5 9l4.500 4.500L14.500 9M4 17h12')}<span>Download</span></button><div id="mFiles" hidden><button type="button" id="mPng"><b>Picture</b><span></span></button><a id="mGlb" download><b>3D model</b><span></span></a><p id="mGot" role="status"></p></div><button type="button" id="mSound"></button><button type="button" id="mClose" aria-label="Close">${ico('M5 5l10 10M15 5 5 15')}</button></div></div>
 <button type="button" class="m-side prev" id="mPrev">${ico('M12 4 6 10l6 6')}</button><button type="button" class="m-side next" id="mNext">${ico('m8 4 6 6-6 6')}</button>
 <div id="mSay" hidden></div><p id="mLoad" role="status" hidden></p><p class="sr" id="mLive" aria-live="polite"></p>
 <form id="mAsk" autocomplete="off"><label for="mIn"></label><div><input id="mIn" maxlength="120" enterkeyhint="send" autocapitalize="off"><button type="submit" aria-label="Send">${ico('M10 16V4M5 9l5-5 5 5')}</button></div></form></div>
@@ -211,20 +211,39 @@ for (let i = 0; i < 3; i++) $('mt' + i).onclick = () => showTab(i);
 $('mTabs').addEventListener('keydown', e => { const n = { ArrowRight: tab + 1, ArrowLeft: tab + 2, Home: 0, End: 2 }[e.key]; if (n === undefined) return; e.preventDefault(); showTab(n % 3); $('mt' + tab).focus(); });
 const soundUi = () => { const b = $('mSound'); b.setAttribute('aria-label', 'Sound'); b.setAttribute('aria-pressed', sound.on); b.innerHTML = ico(sound.on ? 'M3 8v4h3l4 3V5L6 8zM13 7.5a4 4 0 0 1 0 5M15.5 5a7.5 7.5 0 0 1 0 10' : 'M3 8v4h3l4 3V5L6 8zM13.5 8l4 4M17.5 8l-4 4'); }; $('mSound').onclick = () => { sound.on = !sound.on; soundUi(); if (sound.on && star) call(star.id); };
 $('mAsk').onsubmit = e => { e.preventDefault(); const i = $('mIn'), t = i.value.trim(); if (!t) return i.focus(); i.value = ''; user(() => obey(t)); };
+// ---------- download: a picture of this very moment with nothing behind it, or the whole 3D model (docs/get, made by tools/open.mjs) ----------
+const files = open => { $('mFiles').hidden = !open; $('mGet').setAttribute('aria-expanded', open); if (open) { $('mGot').textContent = ''; about(); } };
+function about() { const id = star?.id || home, two = pal ? ` and ${name(pal.id)}` : ''; $('mPng').disabled = !star; $('mPng').lastElementChild.textContent = `${name(id)}${two}, just like now. PNG, no background`; $('mGlb').lastElementChild.textContent = `${name(id)} with all the moves, for Blender and other 3D apps. GLB, about ${MB[id]} MB`; $('mGlb').href = `get/${id}.glb`; $('mGlb').download = `${id}.glb`; }
+const MB = { aqua: 5, bouncy: 4, byte: 5, chaos: 6, chroma: 8, cloudy: 6, ember: 6, flare: 6, glitch: 6, lumi: 6, minty: 6, nex: 4, nova: 5, orbit: 6, pixi: 5, prism: 6, shelly: 7, tally: 6, wisy: 5, zipp: 7 };
+export function photograph(max = 2048) {   // first a small look to find the edges, then the same view cut to them and drawn large; the screen never shows it
+  const R = 480, c = new T.PerspectiveCamera(20, 1, .1, 60), d = 4 / 2 / Math.tan(10 * Math.PI / 180), k = el('canvas'), x = k.getContext('2d', { willReadFrequently: true }), shades = [star, pal, ...gone].filter(Boolean).map(s => s.shade), ratio = gl.getPixelRatio();
+  c.position.set(0, 1.5, d); c.lookAt(0, 1.1, 0); shades.forEach(s => s.visible = false); gl.setPixelRatio(1);
+  try {
+    gl.setSize(R, R, false); gl.render(scene, c); k.width = k.height = R; x.drawImage(gl.domElement, 0, 0); const p = x.getImageData(0, 0, R, R).data; let l = R, r = -1, t = R, b = -1; for (let i = 3, n = 0; i < p.length; i += 4, n++) if (p[i] > 6) { const X = n % R, Y = (n - X) / R; l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); b = Math.max(b, Y); } if (r < 0) return null;
+    l -= 6; t -= 6; const w = r - l + 7, h = b - t + 7, q = max / Math.max(w, h), PW = Math.round(w * q), PH = Math.round(h * q); c.setViewOffset(R, R, l, t, w, h); gl.setSize(PW, PH, false); gl.render(scene, c); k.width = PW; k.height = PH; x.drawImage(gl.domElement, 0, 0); return k;
+  } finally { shades.forEach(s => s.visible = true); gl.setPixelRatio(ratio); size(); gl.render(scene, cam); }
+}
+$('mGet').onclick = () => files($('mFiles').hidden);
+$('mPng').onclick = () => { const k = star && photograph(), n = [star?.id, pal?.id, FEEL[star?.feel] && star.feel].filter(Boolean).join('-') + '.png'; if (!k) { $('mGot').textContent = 'Nobody is in the picture right now. Try again.'; return; } k.toBlob(b => { if (!b) { $('mGot').textContent = 'The picture could not be made. Try again.'; return; } const a = el('a', { href: URL.createObjectURL(b), download: n }); D.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('mGot').textContent = `Saved as ${n}`; }, 'image/png'); };
+$('mGlb').onclick = () => { $('mGot').textContent = `Downloading ${star?.id || home}.glb`; };
+D.addEventListener('pointerdown', e => { if (!$('mFiles').hidden && !e.target.closest('#mFiles,#mGet')) files(false); });
+D.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mFiles').hidden) { e.preventDefault(); e.stopPropagation(); files(false); $('mGet').focus(); } });
+$('mFiles').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('#mFiles,#mGet')) files(false); });
+
 const ASK = ['Try dance', 'Try sing and jump', 'Try say good morning', 'Try சிரி', 'Try tell me a joke'];
 
 async function show(id, loud = true) {
-  hush(); queue++; if (pal) sendHome(true); if (star) { star.begin(); star.rest(); scene?.remove(star.root); star = null; } home = id; bits = []; const [a, b] = MORE[id].bg; D.style.setProperty('--a', a); D.style.setProperty('--b', b); $('mName').textContent = name(id); const label = `Tell ${name(id)} what to do`; $('mAsk').firstElementChild.textContent = label; $('mIn').placeholder = ASK[IDS.indexOf(id) % ASK.length];
+  files(false); $('mGet').setAttribute('aria-label', `Download ${name(id)}`); hush(); queue++; if (pal) sendHome(true); if (star) { star.begin(); star.rest(); scene?.remove(star.root); star = null; } home = id; bits = []; const [a, b] = MORE[id].bg; D.style.setProperty('--a', a); D.style.setProperty('--b', b); $('mName').textContent = name(id); const label = `Tell ${name(id)} what to do`; $('mAsk').firstElementChild.textContent = label; $('mIn').placeholder = ASK[IDS.indexOf(id) % ASK.length];
   const i = IDS.indexOf(id); $('mPrev').setAttribute('aria-label', `Previous: ${name(IDS[(i + 19) % 20])}`); $('mNext').setAttribute('aria-label', `Next: ${name(IDS[(i + 1) % 20])}`); panels(); ready.then(() => home === id && opened && !pal && panels());
   if (!init()) { $('mLoad').hidden = false; $('mLoad').textContent = 'This browser cannot show the 3D mascots.'; if (loud) speak({ id }, MORE[id].hi); return; }
   size(); $('mLoad').hidden = true; const slow = setTimeout(() => { $('mLoad').hidden = false; $('mLoad').textContent = `${name(id)} is on the way…`; }, 350); let s; try { s = await load(id); } catch { clearTimeout(slow); if (home === id) { $('mLoad').hidden = false; $('mLoad').textContent = `${name(id)} did not load. Check your connection, then close this and try again.`; } return; } clearTimeout(slow); if (home !== id || !opened) return; $('mLoad').hidden = true;
-  star = s; s.root.position.set(0, 0, 0); s.x = s.tx = 0; s.want = s.ry = 0; Object.assign(s.lift, { x: 0, y: 0, vy: 0, on: false }); s.begin(); s.rest(); scene.add(s.root); wide = 0; look(); still = clock; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  star = s; if (!$('mFiles').hidden) about(); s.root.position.set(0, 0, 0); s.x = s.tx = 0; s.want = s.ry = 0; Object.assign(s.lift, { x: 0, y: 0, vy: 0, on: false }); s.begin(); s.rest(); scene.add(s.root); wide = 0; look(); still = clock; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   s.clip('expr_happy'); s.over = { sm: 1 }; s.go('wave', 2.2); s.back = clock + 7; if (loud) await speak(s, MORE[id].hi);
 }
 export function open(id, push = true, loud = true) { if (!CAST[id]) return; if (opened) return show(id, loud); opened = 1; document.documentElement.classList.add('meeting'); dispatchEvent(new Event('meet')); D.showModal(); soundUi(); showTab(0); if (push) history.pushState({ meet: 1 }, '', '#' + id); $('mName').focus({ preventScroll: true }); show(id, loud); }
 function shut() { if (!opened) return; opened = 0; hush(); queue++; if (pal) sendHome(true); if (star) { star.begin(); star.rest(); scene.remove(star.root); star = null; } document.documentElement.classList.remove('meeting'); D.close(); dispatchEvent(new Event('met')); }
 const leave = () => { if (history.state?.meet) history.back(); else { history.replaceState({}, '', location.pathname + location.search); shut(); } };
-$('mClose').onclick = leave; D.addEventListener('cancel', e => { e.preventDefault(); leave(); });
+$('mClose').onclick = leave; D.addEventListener('cancel', e => { e.preventDefault(); if (!$('mFiles').hidden) { files(false); $('mGet').focus(); } else leave(); });
 const hop = d => { const id = IDS[(IDS.indexOf(home) + d + 20) % 20]; history.replaceState(history.state, '', '#' + id); show(id); }; $('mPrev').onclick = () => hop(-1); $('mNext').onclick = () => hop(1);
 addEventListener('popstate', () => { const h = location.hash.slice(1); if (CAST[h]) open(h, false); else shut(); });
 new ResizeObserver(() => opened && size()).observe($('mStage')); document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });

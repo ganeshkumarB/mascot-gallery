@@ -7,6 +7,8 @@ Twenty mascots on one page. First a record player: tap a mascot and its sound jo
 - The house was taken out on 2026-12-27 (last version: commit 7f20502). `docs/house.html` only forwards old links; `/#living` goes to all twenty, `/#lumi` opens Lumi. Song links look like `/#beach=lumi.minty`.
 - The record player loads `docs/models/m` (a quarter of the shapes, made by `tools/lighter.mjs`); the sections and the single view load `docs/models/s`, then the sharp pictures in `docs/models/t` on computers.
 - `docs/models/l` and `docs/models/s` are lighter mascots for computers and phones; `l` is no longer loaded, `t` was taken out of it. The full-size originals are not in this repo.
+- The mascots are edition 2.1 (2026-12-31). For a new edition: `tools/lean.cjs`, `tools/lighter.mjs`, `tools/open.mjs`, then `tools/plates.html` + `tools/plates.cjs` (face edges) and `tools/stills.html` (still pictures); raise `V` in `kit.js`.
+- `docs/get/<id>.glb` are the files people download from the single view (made by `tools/open.mjs`). The picture is drawn in the browser by `photograph` in `meet.js`.
 - `tools/` still holds the Blender scripts of the old house. They need the original models, so they do not run from this repo alone.
 - Raise `?v=` in `docs/index.html` and in the scripts' imports when a file changes.
 - Other sites link here through https://ganeshuxcraft.in/mascots/, which forwards to this page.
